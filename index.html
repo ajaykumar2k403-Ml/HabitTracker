@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily Habit OS — Ultimate Tracker (2026–2027)</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            notion: {
+              lightBg: '#FFFFFF',
+              lightSidebar: '#F7F7F5',
+              lightHover: '#EFEFED',
+              lightBorder: '#E9E9E7',
+              lightText: '#37352F',
+              lightMuted: '#787774',
+              darkBg: '#191919',
+              darkSidebar: '#202020',
+              darkHover: '#2C2C2C',
+              darkBorder: '#2F2F2F',
+              darkText: '#D4D4D4',
+              darkMuted: '#9B9A97',
+              blue: '#2383E2',
+              green: '#0F7B6C',
+              orange: '#D9730D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 119, 116, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 119, 116, 0.45); }
+
+    /* Notion Checkbox */
+    .notion-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid #C4C4C0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+      background-color: transparent;
+      flex-shrink: 0;
+    }
+    .dark .notion-checkbox { border-color: #555555; }
+    .notion-checkbox:hover {
+      border-color: #2383E2;
+      background-color: rgba(35, 131, 226, 0.08);
+    }
+    .notion-checkbox:checked {
+      background-color: #2383E2;
+      border-color: #2383E2;
+    }
+    .notion-checkbox:checked::after {
+      content: '';
+      width: 11px;
+      height: 6px;
+      border-left: 2.2px solid #FFFFFF;
+      border-bottom: 2.2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    /* Minimum 44x44px tap targets on mobile */
+    @media (max-width: 640px) {
+      .tap-target {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+
+    .notion-editable {
+      outline: none;
+      border-radius: 4px;
+      transition: background-color 0.12s ease;
+    }
+    .notion-editable:hover {
+      background-color: rgba(55, 53, 47, 0.05);
+    }
+    .dark .notion-editable:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .notion-editable:focus {
+      background-color: rgba(35, 131, 226, 0.08);
+      box-shadow: 0 0 0 1.5px rgba(35, 131, 226, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-notion-lightBg text-notion-lightText dark:bg-notion-darkBg dark:text-notion-darkText font-sans antialiased transition-colors duration-200 selection:bg-blue-500/20">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-[2px] p-4">
+    <div class="bg-white dark:bg-[#252525] border border-notion-lightBorder dark:border-notion-darkBorder rounded-xl shadow-xl max-w-md w-full p-5">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-semibold text-base text-notion-lightText dark:text-white">Reset Habit OS Data?</h3>
+          <p class="text-sm text-notion-lightMuted dark:text-notion-darkMuted mt-1">
+            This will restore your 10 default habits and clear all saved checkmarks across 2026–2027 (both locally and in Firebase cloud).
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="cancel-reset-btn" class="tap-target px-4 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" class="tap-target px-4 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white transition">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Notion Header Bar -->
+  <header class="sticky top-0 z-30 min-h-[56px] px-3 sm:px-5 bg-notion-lightBg/95 dark:bg-notion-darkBg/95 backdrop-blur-md border-b border-notion-lightBorder dark:border-notion-darkBorder flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-xl">🎯</span>
+      <span id="breadcrumb-title" class="font-semibold text-sm sm:text-base truncate">Ajay Habit OS</span>
+      <span id="sync-status-badge" class="inline-flex items-center gap-1.5 ml-1 px-2.5 py-0.5 text-xs font-medium rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+        <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+        <span id="sync-text">Connecting...</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="export-csv-btn" title="Export CSV" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Export CSV</span>
+      </button>
+      <button id="reset-data-btn" title="Reset Data" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 transition">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+      <button id="theme-toggle-btn" title="Toggle Theme" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg bg-notion-lightSidebar dark:bg-notion-darkSidebar border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+        <i data-lucide="moon" class="w-4 h-4 inline dark:hidden text-slate-700"></i>
+        <span id="theme-label" class="hidden md:inline">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle Cover Banner -->
+  <div class="relative w-full h-24 sm:h-36 overflow-hidden border-b border-notion-lightBorder dark:border-notion-darkBorder bg-gradient-to-r from-sky-100 via-indigo-100 to-emerald-100 dark:from-[#1E2530] dark:via-[#232030] dark:to-[#1B2B26]">
+    <div class="absolute inset-0 opacity-35 dark:opacity-20" style="background-image: radial-gradient(#64748b 1px, transparent 1px); background-size: 20px 20px;"></div>
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-8 flex items-end justify-end pb-2.5">
+      <span id="cover-badge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-white/75 dark:bg-black/45 backdrop-blur-sm text-notion-lightMuted dark:text-notion-darkMuted border border-black/5 dark:border-white/10">
+        Ultimate Tracker • 2026–2027
+      </span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-8 pb-20">
+    <!-- Overlapping Icon & Title -->
+    <div class="relative -mt-8 sm:-mt-10 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <div class="w-14 h-14 sm:w-18 sm:h-18 rounded-2xl bg-white dark:bg-[#222222] border border-notion-lightBorder dark:border-notion-darkBorder shadow-sm flex items-center justify-center text-3xl sm:text-4xl select-none">
+          🎯
+        </div>
+        <h1 id="page-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-notion-lightText dark:text-white mt-2">
+          Daily Habit OS — Ultimate Tracker
+        </h1>
+        <p class="text-sm text-notion-lightMuted dark:text-notion-darkMuted mt-0.5">
+          Real-time synced via Firebase (`ajayhabit`). Opens automatically to today’s date with full 2026–2027 history.
+        </p>
+      </div>
+
+      <!-- Month Selector + Jump to Today -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="month-selector" class="tap-target px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkSidebar outline-none cursor-pointer"></select>
+        <button id="jump-today-btn" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>Today</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Roll-Up KPI Metrics -->
+    <section aria-label="Live Habit Summary" class="p-4 sm:p-5 rounded-xl bg-notion-lightSidebar dark:bg-notion-darkSidebar border border-notion-lightBorder dark:border-notion-darkBorder mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-notion-lightMuted dark:text-notion-darkMuted">
+          <span>⚡</span>
+          <span id="kpi-section-title">Live Roll-Up Metrics</span>
+        </div>
+        <span id="today-date-label" class="text-xs sm:text-sm font-mono text-notion-lightMuted dark:text-notion-darkMuted"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">Today's Completion</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base">✅</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-today-count" class="text-2xl font-bold tracking-tight">0/10</span>
+            <span id="kpi-today-pct" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">0%</span>
+          </div>
+          <div class="w-full h-2 bg-notion-lightHover dark:bg-notion-darkHover rounded-full overflow-hidden mt-3">
+            <div id="kpi-today-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">Best Master Streak</span>
+            <span class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base">🔥</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-master-streak" class="text-2xl font-bold tracking-tight">0 Days</span>
+          </div>
+          <p class="text-xs text-notion-lightMuted dark:text-notion-darkMuted mt-2.5">
+            Consecutive days with ≥ 70% (7/10) habits done
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span id="kpi-month-label" class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">This Month Consistency</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base">📈</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-month-pct" class="text-2xl font-bold tracking-tight">0%</span>
+            <span id="kpi-month-ticks" class="text-xs font-mono text-notion-lightMuted dark:text-notion-darkMuted">(0 / 310 ticks)</span>
+          </div>
+          <div class="w-full h-2 bg-notion-lightHover dark:bg-notion-darkHover rounded-full overflow-hidden mt-3">
+            <div id="kpi-month-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span id="kpi-year-label" class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">This Year Consistency</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base">🏆</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-year-pct" class="text-2xl font-bold tracking-tight">0%</span>
+            <span id="kpi-year-ticks" class="text-xs font-mono text-notion-lightMuted dark:text-notion-darkMuted">(0 / 3650 ticks)</span>
+          </div>
+          <div class="w-full h-2 bg-notion-lightHover dark:bg-notion-darkHover rounded-full overflow-hidden mt-3">
+            <div id="kpi-year-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="border-b border-notion-lightBorder dark:border-notion-darkBorder mb-5">
+      <div class="flex sm:hidden items-center justify-between pb-2">
+        <span id="mobile-active-tab-label" class="text-sm font-semibold">📋 Today's Checklist</span>
+        <button id="mobile-menu-toggle" class="tap-target inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder bg-notion-lightSidebar dark:bg-notion-darkSidebar">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+          <span>Views</span>
+        </button>
+      </div>
+
+      <nav id="tabs-nav" class="hidden sm:flex flex-col sm:flex-row items-stretch sm:items-center gap-1 pb-2 sm:pb-0" role="tablist">
+        <button data-tab="today" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
+          <span>📋</span><span>Today's Checklist</span>
+        </button>
+        <button data-tab="matrix" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
+          <span>🗓️</span><span>Monthly Matrix</span>
+        </button>
+        <button data-tab="analytics" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
+          <span>📊</span><span>Graphs & Analytics</span>
+        </button>
+        <button data-tab="streaks" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
+          <span>🏆</span><span>Habit Streaks</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- TAB 1: TODAY'S CHECKLIST -->
+    <div id="tab-today" class="tab-panel block space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="prev-day-btn" class="tap-target w-11 h-11 rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder flex items-center justify-center hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition" aria-label="Previous day">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <div class="px-3.5 py-2 rounded-lg bg-notion-lightSidebar dark:bg-notion-darkSidebar border border-notion-lightBorder dark:border-notion-darkBorder text-center min-w-[175px]">
+            <div id="selected-date-text" class="text-sm font-bold"></div>
+            <div id="selected-dow-text" class="text-xs text-notion-lightMuted dark:text-notion-darkMuted"></div>
+          </div>
+          <button id="next-day-btn" class="tap-target w-11 h-11 rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder flex items-center justify-center hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition" aria-label="Next day">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <button id="check-all-day-btn" class="tap-target px-4 py-2 text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          Mark All 10 Done
+        </button>
+      </div>
+
+      <div id="today-habits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- TAB 2: MONTHLY MATRIX -->
+    <div id="tab-matrix" class="tab-panel hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span id="matrix-subtitle" class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted"></span>
+        <span class="text-xs text-notion-lightMuted dark:text-notion-darkMuted">Click habit name/icon to edit • Swipe sideways to view all days →</span>
+      </div>
+
+      <div class="rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder overflow-hidden bg-white dark:bg-notion-darkBg">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr id="matrix-header-row" class="bg-notion-lightSidebar dark:bg-notion-darkSidebar border-b border-notion-lightBorder dark:border-notion-darkBorder text-xs font-medium text-notion-lightMuted dark:text-notion-darkMuted"></tr>
+            </thead>
+            <tbody id="matrix-body" class="divide-y divide-notion-lightBorder dark:divide-notion-darkBorder"></tbody>
+            <tfoot>
+              <tr id="matrix-footer-row" class="bg-notion-lightSidebar/80 dark:bg-notion-darkSidebar/80 border-t border-notion-lightBorder dark:border-notion-darkBorder font-medium text-xs"></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: GRAPHS & ANALYTICS -->
+    <div id="tab-analytics" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-5 rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkBg">
+          <h3 id="trend-chart-title" class="font-semibold text-base">Daily Completion Trend</h3>
+          <p class="text-xs text-notion-lightMuted dark:text-notion-darkMuted mb-4">Percentage of your 10 habits completed each day</p>
+          <div class="relative h-64 w-full">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkBg">
+          <h3 id="bar-chart-title" class="font-semibold text-base">Habit Consistency Breakdown</h3>
+          <p class="text-xs text-notion-lightMuted dark:text-notion-darkMuted mb-4">Monthly completion rate across all 10 habits</p>
+          <div class="relative h-64 w-full">
+            <canvas id="habitBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkBg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 id="heatmap-title" class="font-semibold text-base">Monthly Habit Heatmap</h3>
+          <div class="flex items-center gap-1.5 text-xs text-notion-lightMuted dark:text-notion-darkMuted">
+            <span>0%</span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-notion-lightHover dark:bg-notion-darkHover border border-black/5"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-200 dark:bg-emerald-950"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-400 dark:bg-emerald-800"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-500 dark:bg-emerald-600"></span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-600 dark:bg-emerald-500"></span>
+            <span>100%</span>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="grid grid-cols-7 sm:grid-cols-11 md:grid-cols-16 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: HABIT STREAKS -->
+    <div id="tab-streaks" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm text-notion-lightMuted dark:text-notion-darkMuted">Live roll-up across the selected month and full year.</p>
+        <div class="flex items-center gap-2">
+          <label for="category-filter" class="text-xs text-notion-lightMuted dark:text-notion-darkMuted">Category:</label>
+          <select id="category-filter" class="tap-target text-xs px-3 py-1.5 rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkSidebar outline-none">
+            <option value="ALL">All Categories (10)</option>
+            <option value="Health">Health</option>
+            <option value="Focus">Focus</option>
+            <option value="Growth">Growth</option>
+            <option value="Mindfulness">Mindfulness</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder overflow-hidden bg-white dark:bg-notion-darkBg">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-notion-lightSidebar dark:bg-notion-darkSidebar border-b border-notion-lightBorder dark:border-notion-darkBorder text-xs font-medium text-notion-lightMuted dark:text-notion-darkMuted">
+                <th class="py-3 px-4">Habit</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Month Best Streak</th>
+                <th class="py-3 px-4">Month Ticks</th>
+                <th class="py-3 px-4">Month %</th>
+                <th class="py-3 px-4">Year %</th>
+                <th class="py-3 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="streaks-table-body" class="divide-y divide-notion-lightBorder dark:divide-notion-darkBorder"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    // =========================================================================
+    // 1. YOUR FIREBASE CONFIG (cleaned & fixed — no broken newline in string)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCVlSx2-6N7iivaFtXwWToWZBoF-1ju-pY",
+      authDomain: "ajayhabit.firebaseapp.com",
+      projectId: "ajayhabit",
+      storageBucket: "ajayhabit.firebasestorage.app",
+      messagingSenderId: "569865535027",
+      appId: "1:569865535027:web:155e7b87c3e13a6e606d46",
+      measurementId: "G-D8BQGWDZF9"
+    };
+
+    const WORKSPACE_DOC_ID = "ajay_habit_os_2026_2027";
+    const STORAGE_KEY = "daily_habit_os_2026_2027_v1";
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const DEFAULT_HABITS = [
+      { id: 'h1',  icon: '💧', name: 'Water 3.5+ Ltrs',         category: 'Health' },
+      { id: 'h2',  icon: '🏃', name: 'Exercise/10K Steps',      category: 'Health' },
+      { id: 'h3',  icon: '📖', name: 'Read Book (30 Mins)',     category: 'Growth' },
+      { id: 'h4',  icon: '✨', name: 'Hair / Skin Care',        category: 'Health' },
+      { id: 'h5',  icon: '😴', name: 'Sleep 6.5h+',             category: 'Health' },
+      { id: 'h6',  icon: '🥗', name: 'No Junk',                 category: 'Health' },
+      { id: 'h7',  icon: '✍️', name: 'Journal',                 category: 'Mindfulness' },
+      { id: 'h8',  icon: '📚', name: 'Study 4Hr +',             category: 'Growth' },
+      { id: 'h9',  icon: '📵', name: 'Screen limit 5 Hr Limit', category: 'Focus' },
+      { id: 'h10', icon: '⏰', name: 'Wake early',              category: 'Focus' },
+    ];
+
+    const CATEGORY_STYLES = {
+      Health: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
+      Focus: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20',
+      Growth: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20',
+      Mindfulness: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20',
+    };
+
+    const AVAILABLE_MONTHS = [
+      { year: 2026, month: 11 },
+      ...Array.from({ length: 12 }, (_, m) => ({ year: 2027, month: m }))
+    ];
+
+    let db = null;
+    let docRef = null;
+    let cloudEnabled = false;
+
+    function updateSyncBadge(mode, text) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      label.textContent = text;
+
+      badge.className = "inline-flex items-center gap-1.5 ml-1 px-2.5 py-0.5 text-xs font-medium rounded-full border ";
+      dot.className = "w-1.5 h-1.5 rounded-full ";
+
+      if (mode === 'synced') {
+        badge.className += "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
+        dot.className += "bg-emerald-500 animate-pulse";
+      } else if (mode === 'saving') {
+        badge.className += "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20";
+        dot.className += "bg-blue-500 animate-ping";
+      } else if (mode === 'error') {
+        badge.className += "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20";
+        dot.className += "bg-red-500";
+      } else {
+        badge.className += "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20";
+        dot.className += "bg-amber-500";
+      }
+    }
+
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getRealToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function getDaysInMonth(year, month) {
+      const count = new Date(year, month + 1, 0).getDate();
+      const arr = [];
+      for (let d = 1; d <= count; d++) arr.push(new Date(year, month, d));
+      return arr;
+    }
+
+    function getYearDates(year) {
+      const arr = [];
+      const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+      const total = isLeap ? 366 : 365;
+      for (let i = 0; i < total; i++) arr.push(new Date(year, 0, 1 + i));
+      return arr;
+    }
+
+    function monthName(year, month) {
+      return new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    }
+
+    function shortMonthName(year, month) {
+      return new Date(year, month, 1).toLocaleDateString('en-US', { month: 'short' });
+    }
+
+    const realToday = getRealToday();
+    let appState = {
+      theme: 'light',
+      habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+      logs: {},
+      selectedDateKey: toDateKey(realToday),
+      activeTab: 'today',
+      categoryFilter: 'ALL'
+    };
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.logs) {
+            appState.theme = parsed.theme || 'light';
+            appState.habits = Array.isArray(parsed.habits) && parsed.habits.length === 10
+              ? parsed.habits
+              : JSON.parse(JSON.stringify(DEFAULT_HABITS));
+            appState.logs = parsed.logs;
+          }
+        }
+      } catch (e) {}
+      appState.selectedDateKey = toDateKey(getRealToday());
+    }
+
+    async function saveState(syncToCloud = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: appState.theme,
+          habits: appState.habits,
+          logs: appState.logs
+        }));
+      } catch (e) {}
+
+      if (syncToCloud && cloudEnabled && docRef) {
+        updateSyncBadge('saving', 'Syncing...');
+        try {
+          await setDoc(docRef, {
+            habits: appState.habits,
+            logs: appState.logs,
+            updatedAt: Date.now()
+          }, { merge: true });
+          updateSyncBadge('synced', 'Cloud Synced');
+        } catch (err) {
+          console.error('Firebase save error:', err);
+          updateSyncBadge('error', 'Sync Error');
+          showToast('Cloud sync failed — saved locally');
+        }
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        docRef = doc(db, "habit_tracker", WORKSPACE_DOC_ID);
+        cloudEnabled = true;
+        updateSyncBadge('saving', 'Connecting...');
+
+        onSnapshot(docRef, (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            if (data.logs) appState.logs = data.logs;
+            if (Array.isArray(data.habits) && data.habits.length === 10) appState.habits = data.habits;
+            saveState(false);
+            refreshAll();
+          } else {
+            saveState(true);
+          }
+          updateSyncBadge('synced', 'Cloud Synced');
+        }, (err) => {
+          console.error('Firebase listener error:', err);
+          updateSyncBadge('error', 'Sync Error');
+        });
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        updateSyncBadge('error', 'Config Error');
+      }
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2 rounded-lg bg-[#252525] dark:bg-white text-white dark:text-[#191919] text-sm font-medium shadow-lg transition-opacity duration-200';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2000);
+    }
+
+    function populateMonthSelector() {
+      const sel = document.getElementById('month-selector');
+      sel.innerHTML = AVAILABLE_MONTHS.map(m =>
+        `<option value="${m.year}-${m.month}">${monthName(m.year, m.month)}</option>`
+      ).join('');
+    }
+
+    function calculateMetrics() {
+      const todayDate = getRealToday();
+      const todayKey = toDateKey(todayDate);
+      const selectedDate = parseDateKey(appState.selectedDateKey);
+      const selYear = selectedDate.getFullYear();
+      const selMonth = selectedDate.getMonth();
+
+      const monthDates = getDaysInMonth(selYear, selMonth);
+      const yearDates = getYearDates(selYear);
+
+      const todayLog = appState.logs[todayKey] || {};
+      const todayDone = appState.habits.reduce((a, h) => a + (todayLog[h.id] ? 1 : 0), 0);
+      const todayPct = Math.round((todayDone / 10) * 100);
+
+      let masterStreak = 0, runM = 0;
+      monthDates.forEach(d => {
+        const l = appState.logs[toDateKey(d)] || {};
+        const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
+        if (cnt >= 7) { runM++; if (runM > masterStreak) masterStreak = runM; }
+        else runM = 0;
+      });
+
+      let monthTicks = 0;
+      monthDates.forEach(d => {
+        const l = appState.logs[toDateKey(d)] || {};
+        monthTicks += appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
+      });
+      const monthTotalPossible = monthDates.length * 10;
+      const monthPct = Math.round((monthTicks / monthTotalPossible) * 100);
+
+      let yearTicks = 0;
+      yearDates.forEach(d => {
+        const l = appState.logs[toDateKey(d)] || {};
+        yearTicks += appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
+      });
+      const yearTotalPossible = yearDates.length * 10;
+      const yearPct = Math.round((yearTicks / yearTotalPossible) * 100);
+
+      const habitStats = appState.habits.map(h => {
+        let bestM = 0, run = 0, totalM = 0, totalY = 0;
+        monthDates.forEach(d => {
+          if (appState.logs[toDateKey(d)]?.[h.id]) {
+            run++; totalM++;
+            if (run > bestM) bestM = run;
+          } else run = 0;
+        });
+        yearDates.forEach(d => {
+          if (appState.logs[toDateKey(d)]?.[h.id]) totalY++;
+        });
+        return {
+          ...h,
+          bestM,
+          totalM,
+          pctM: Math.round((totalM / monthDates.length) * 100),
+          pctY: Math.round((totalY / yearDates.length) * 100)
+        };
+      });
+
+      return {
+        todayKey, todayDate, selectedDate, selYear, selMonth,
+        monthDates, yearDates, todayDone, todayPct,
+        masterStreak, monthTicks, monthTotalPossible, monthPct,
+        yearTicks, yearTotalPossible, yearPct, habitStats
+      };
+    }
+
+    function renderKPIs(m) {
+      const mName = monthName(m.selYear, m.selMonth);
+      const shortM = shortMonthName(m.selYear, m.selMonth);
+      document.getElementById('kpi-section-title').textContent = `Live ${mName} Roll-Up Metrics`;
+      document.getElementById('cover-badge').textContent = `Ultimate Tracker • ${mName}`;
+      document.getElementById('today-date-label').textContent = `Today: ${m.todayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+      const selVal = `${m.selYear}-${m.selMonth}`;
+      const selEl = document.getElementById('month-selector');
+      if ([...selEl.options].some(o => o.value === selVal)) selEl.value = selVal;
+
+      document.getElementById('kpi-today-count').textContent = `${m.todayDone}/10`;
+      document.getElementById('kpi-today-pct').textContent = `${m.todayPct}%`;
+      document.getElementById('kpi-today-bar').style.width = `${m.todayPct}%`;
+
+      document.getElementById('kpi-master-streak').textContent = `${m.masterStreak} ${m.masterStreak === 1 ? 'Day' : 'Days'}`;
+
+      document.getElementById('kpi-month-label').textContent = `${shortM} ${m.selYear} Consistency`;
+      document.getElementById('kpi-month-pct').textContent = `${m.monthPct}%`;
+      document.getElementById('kpi-month-ticks').textContent = `(${m.monthTicks} / ${m.monthTotalPossible} ticks)`;
+      document.getElementById('kpi-month-bar').style.width = `${m.monthPct}%`;
+
+      document.getElementById('kpi-year-label').textContent = `${m.selYear} Year Consistency`;
+      document.getElementById('kpi-year-pct').textContent = `${m.yearPct}%`;
+      document.getElementById('kpi-year-ticks').textContent = `(${m.yearTicks} / ${m.yearTotalPossible} ticks)`;
+      document.getElementById('kpi-year-bar').style.width = `${m.yearPct}%`;
+    }
+
+    function renderTodayTab(m) {
+      const d = m.selectedDate;
+      const dKey = appState.selectedDateKey;
+      const isRealToday = dKey === m.todayKey;
+
+      document.getElementById('selected-date-text').textContent =
+        d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + (isRealToday ? ' (Today)' : '');
+      document.getElementById('selected-dow-text').textContent = d.toLocaleDateString('en-US', { weekday: 'long' });
+
+      const dayLog = appState.logs[dKey] || {};
+      document.getElementById('today-habits-grid').innerHTML = m.habitStats.map(h => {
+        const checked = !!dayLog[h.id];
+        return `
+          <label class="flex items-center gap-3.5 p-3.5 rounded-xl border ${checked ? 'border-blue-500/40 bg-blue-500/[0.04]' : 'border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkSidebar/40'} cursor-pointer hover:border-blue-400 transition min-h-[60px]">
+            <input type="checkbox" class="notion-checkbox today-cb" data-date="${dKey}" data-habit="${h.id}" ${checked ? 'checked' : ''} />
+            <span class="text-xl select-none">${h.icon}</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-base font-medium truncate ${checked ? 'line-through opacity-65' : ''}">${h.name}</div>
+              <div class="text-xs text-notion-lightMuted dark:text-notion-darkMuted">${h.category} • ${h.totalM}/${m.monthDates.length} this month</div>
+            </div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full ${h.bestM > 0 ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400' : 'bg-notion-lightHover dark:bg-notion-darkHover text-notion-lightMuted'}">
+              ${h.bestM > 0 ? '🔥 ' : ''}${h.bestM}d
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderMatrixTab(m) {
+      document.getElementById('matrix-subtitle').textContent = `${monthName(m.selYear, m.selMonth)} — ${m.monthDates.length} days`;
+
+      let headHTML = `
+        <th class="sticky-col bg-notion-lightSidebar dark:bg-notion-darkSidebar py-3 px-3 min-w-[220px] border-r border-notion-lightBorder dark:border-notion-darkBorder font-semibold text-notion-lightText dark:text-white">Habit (10 Tasks)</th>
+        <th class="py-3 px-2 text-center min-w-[64px] border-r border-notion-lightBorder dark:border-notion-darkBorder">Month %</th>
+      `;
+      m.monthDates.forEach(d => {
+        const key = toDateKey(d);
+        const isToday = key === m.todayKey;
+        headHTML += `<th class="py-2 px-1 text-center min-w-[36px] ${isToday ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold' : ''}">
+          <div class="text-[10px] uppercase">${isToday ? 'Now' : d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2)}</div>
+          <div class="text-xs">${d.getDate()}</div>
+        </th>`;
+      });
+      document.getElementById('matrix-header-row').innerHTML = headHTML;
+
+      document.getElementById('matrix-body').innerHTML = m.habitStats.map((h, i) => `
+        <tr class="hover:bg-notion-lightSidebar/50 dark:hover:bg-notion-darkSidebar/50">
+          <td class="sticky-col bg-white dark:bg-notion-darkBg py-2 px-3 border-r border-notion-lightBorder dark:border-notion-darkBorder font-medium whitespace-nowrap">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-mono text-notion-lightMuted w-4">${i + 1}.</span>
+              <span contenteditable="true" data-habit-id="${h.id}" data-field="icon" spellcheck="false" class="notion-editable px-0.5 text-base cursor-text" title="Edit emoji">${h.icon}</span>
+              <span contenteditable="true" data-habit-id="${h.id}" data-field="name" spellcheck="false" class="notion-editable px-1 py-0.5 text-sm cursor-text" title="Click to rename">${h.name}</span>
+            </div>
+          </td>
+          <td class="py-2 px-2 text-center border-r border-notion-lightBorder dark:border-notion-darkBorder font-mono text-xs">${h.pctM}%</td>
+          ${m.monthDates.map(d => {
+            const k = toDateKey(d);
+            const checked = !!appState.logs[k]?.[h.id];
+            return `<td class="py-1.5 px-1 text-center ${k === m.todayKey ? 'bg-blue-500/[0.04]' : ''}">
+              <input type="checkbox" class="notion-checkbox matrix-cb" data-date="${k}" data-habit="${h.id}" ${checked ? 'checked' : ''} />
+            </td>`;
+          }).join('')}
+        </tr>
+      `).join('');
+
+      document.getElementById('matrix-footer-row').innerHTML = `
+        <td class="sticky-col bg-notion-lightSidebar dark:bg-notion-darkSidebar py-2.5 px-3 border-r border-notion-lightBorder dark:border-notion-darkBorder">Daily Score</td>
+        <td class="py-2.5 px-2 text-center border-r border-notion-lightBorder dark:border-notion-darkBorder font-mono">${m.monthPct}%</td>
+        ${m.monthDates.map(d => {
+          const l = appState.logs[toDateKey(d)] || {};
+          const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
+          return `<td class="py-2 px-1 text-center font-mono text-[10px] ${cnt >= 7 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}">${cnt}/10</td>`;
+        }).join('')}
+      `;
+    }
+
+    function renderStreaksTab(m) {
+      const filtered = appState.categoryFilter === 'ALL'
+        ? m.habitStats
+        : m.habitStats.filter(h => h.category === appState.categoryFilter);
+
+      const sorted = [...filtered].sort((a, b) => b.bestM - a.bestM || b.pctM - a.pctM);
+
+      document.getElementById('streaks-table-body').innerHTML = sorted.map(h => {
+        let status = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">🎯 Needs Focus</span>`;
+        if (h.bestM >= 5 || h.pctM >= 80) {
+          status = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">🔥 On Fire</span>`;
+        } else if (h.bestM >= 2 || h.pctM >= 50) {
+          status = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-700 dark:text-blue-300">🌱 Building</span>`;
+        }
+        const catClass = CATEGORY_STYLES[h.category] || 'bg-gray-500/10 text-gray-600';
+        return `
+          <tr class="hover:bg-notion-lightSidebar/50 dark:hover:bg-notion-darkSidebar/50">
+            <td class="py-3 px-4 font-medium">${h.icon} ${h.name}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs font-medium rounded border ${catClass}">${h.category}</span></td>
+            <td class="py-3 px-4 font-semibold text-orange-600 dark:text-orange-400">🔥 ${h.bestM}d</td>
+            <td class="py-3 px-4 font-mono text-xs">${h.totalM} / ${m.monthDates.length}</td>
+            <td class="py-3 px-4 font-mono text-xs">${h.pctM}%</td>
+            <td class="py-3 px-4 font-mono text-xs">${h.pctY}%</td>
+            <td class="py-3 px-4">${status}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    let trendInst = null, barInst = null;
+    function renderAnalyticsTab(m) {
+      document.getElementById('trend-chart-title').textContent = `Daily Completion Trend (${monthName(m.selYear, m.selMonth)})`;
+      document.getElementById('bar-chart-title').textContent = `Habit Consistency (${monthName(m.selYear, m.selMonth)})`;
+      document.getElementById('heatmap-title').textContent = `${monthName(m.selYear, m.selMonth)} Heatmap`;
+
+      document.getElementById('heatmap-grid').innerHTML = m.monthDates.map(d => {
+        const k = toDateKey(d);
+        const l = appState.logs[k] || {};
+        const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
+        const pct = cnt * 10;
+        let cls = 'bg-notion-lightHover dark:bg-notion-darkHover text-notion-lightMuted';
+        if (pct === 100) cls = 'bg-emerald-600 text-white font-semibold';
+        else if (pct >= 70) cls = 'bg-emerald-500 text-white';
+        else if (pct >= 40) cls = 'bg-emerald-300 dark:bg-emerald-800 text-emerald-950 dark:text-emerald-100';
+        else if (pct > 0) cls = 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200';
+        return `<button data-jump-date="${k}" title="${k}: ${cnt}/10 (${pct}%) — tap to open" class="heatmap-cell p-2 rounded-lg border ${k === m.todayKey ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-black/5'} ${cls} text-center hover:scale-105 transition">
+          <div class="text-[10px] opacity-80">${d.getDate()}</div>
+          <div class="text-[10px] font-mono">${cnt}/10</div>
+        </button>`;
+      }).join('');
+
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const txt = isDark ? '#9B9A97' : '#787774';
+      const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(55,53,47,0.07)';
+
+      const tCtx = document.getElementById('trendChart').getContext('2d');
+      if (trendInst) trendInst.destroy();
+      trendInst = new Chart(tCtx, {
+        type: 'line',
+        data: {
+          labels: m.monthDates.map(d => d.getDate()),
+          datasets: [{
+            data: m.monthDates.map(d => {
+              const l = appState.logs[toDateKey(d)] || {};
+              return appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0) * 10;
+            }),
+            borderColor: '#2383E2',
+            backgroundColor: 'rgba(35,131,226,0.14)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: txt, callback: v => `${v}%` }, grid: { color: grid } },
+            x: { ticks: { color: txt }, grid: { display: false } }
+          }
+        }
+      });
+
+      const bCtx = document.getElementById('habitBarChart').getContext('2d');
+      if (barInst) barInst.destroy();
+      barInst = new Chart(bCtx, {
+        type: 'bar',
+        data: {
+          labels: m.habitStats.map(h => `${h.icon} ${h.name}`),
+          datasets: [{
+            data: m.habitStats.map(h => h.pctM),
+            backgroundColor: m.habitStats.map(h => h.pctM >= 80 ? 'rgba(15,123,108,0.8)' : h.pctM >= 50 ? 'rgba(35,131,226,0.8)' : 'rgba(217,115,13,0.8)'),
+            borderRadius: 5,
+            barThickness: 14
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { min: 0, max: 100, ticks: { color: txt, callback: v => `${v}%` }, grid: { color: grid } },
+            y: { ticks: { color: txt, font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function refreshAll() {
+      const m = calculateMetrics();
+      renderKPIs(m);
+      renderTodayTab(m);
+      renderMatrixTab(m);
+      renderStreaksTab(m);
+      renderAnalyticsTab(m);
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      const labels = {
+        today: "📋 Today's Checklist",
+        matrix: '🗓️ Monthly Matrix',
+        analytics: '📊 Graphs & Analytics',
+        streaks: '🏆 Habit Streaks'
+      };
+      document.getElementById('mobile-active-tab-label').textContent = labels[tabName];
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-notion-lightText', active);
+        btn.classList.toggle('dark:text-white', active);
+        btn.classList.toggle('border-notion-lightText', active);
+        btn.classList.toggle('dark:border-white', active);
+        btn.classList.toggle('text-notion-lightMuted', !active);
+        btn.classList.toggle('dark:text-notion-darkMuted', !active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+      });
+
+      document.getElementById('tabs-nav').classList.add('hidden');
+      document.getElementById('tabs-nav').classList.remove('flex');
+
+      if (tabName === 'analytics') refreshAll();
+    }
+
+    function applyTheme(t) {
+      document.documentElement.classList.toggle('dark', t === 'dark');
+      const lbl = document.getElementById('theme-label');
+      if (lbl) lbl.textContent = t === 'dark' ? 'Light' : 'Dark';
+      appState.theme = t;
+      saveState(false);
+      refreshAll();
+    }
+
+    // Boot App
+    loadLocalState();
+    populateMonthSelector();
+    lucide.createIcons();
+    applyTheme(appState.theme);
+    switchTab('today');
+    initFirebaseSync();
+
+    document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+      const nav = document.getElementById('tabs-nav');
+      nav.classList.toggle('hidden');
+      nav.classList.toggle('flex');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(appState.theme === 'dark' ? 'light' : 'dark'));
+
+    document.getElementById('month-selector').addEventListener('change', e => {
+      const [y, mo] = e.target.value.split('-').map(Number);
+      const today = getRealToday();
+      appState.selectedDateKey = (today.getFullYear() === y && today.getMonth() === mo)
+        ? toDateKey(today)
+        : toDateKey(new Date(y, mo, 1));
+      refreshAll();
+    });
+
+    document.getElementById('jump-today-btn').addEventListener('click', () => {
+      appState.selectedDateKey = toDateKey(getRealToday());
+      switchTab('today');
+      refreshAll();
+      showToast('Jumped to today');
+    });
+
+    document.getElementById('prev-day-btn').addEventListener('click', () => {
+      const d = parseDateKey(appState.selectedDateKey);
+      d.setDate(d.getDate() - 1);
+      appState.selectedDateKey = toDateKey(d);
+      refreshAll();
+    });
+
+    document.getElementById('next-day-btn').addEventListener('click', () => {
+      const d = parseDateKey(appState.selectedDateKey);
+      d.setDate(d.getDate() + 1);
+      appState.selectedDateKey = toDateKey(d);
+      refreshAll();
+    });
+
+    document.getElementById('check-all-day-btn').addEventListener('click', () => {
+      const k = appState.selectedDateKey;
+      if (!appState.logs[k]) appState.logs[k] = {};
+      appState.habits.forEach(h => appState.logs[k][h.id] = true);
+      saveState(true);
+      refreshAll();
+      showToast('All 10 habits checked!');
+    });
+
+    document.getElementById('today-habits-grid').addEventListener('change', e => {
+      if (!e.target.classList.contains('today-cb')) return;
+      const { date, habit } = e.target.dataset;
+      if (!appState.logs[date]) appState.logs[date] = {};
+      appState.logs[date][habit] = e.target.checked;
+      saveState(true);
+      refreshAll();
+    });
+
+    const matrixBody = document.getElementById('matrix-body');
+    matrixBody.addEventListener('change', e => {
+      if (!e.target.classList.contains('matrix-cb')) return;
+      const { date, habit } = e.target.dataset;
+      if (!appState.logs[date]) appState.logs[date] = {};
+      appState.logs[date][habit] = e.target.checked;
+      saveState(true);
+      refreshAll();
+    });
+
+    matrixBody.addEventListener('blur', e => {
+      const habitId = e.target.dataset?.habitId;
+      const field = e.target.dataset?.field;
+      if (!habitId || !field) return;
+      const habit = appState.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      const val = e.target.textContent.trim();
+      if (field === 'name' && val) habit.name = val;
+      else if (field === 'icon' && val) habit.icon = [...val][0] || habit.icon;
+      saveState(true);
+      refreshAll();
+    }, true);
+
+    matrixBody.addEventListener('keydown', e => {
+      if (e.target.dataset?.habitId && e.key === 'Enter') {
+        e.preventDefault();
+        e.target.blur();
+      }
+    });
+
+    document.getElementById('heatmap-grid').addEventListener('click', e => {
+      const btn = e.target.closest('.heatmap-cell');
+      if (!btn) return;
+      appState.selectedDateKey = btn.dataset.jumpDate;
+      switchTab('today');
+      refreshAll();
+    });
+
+    document.getElementById('category-filter').addEventListener('change', e => {
+      appState.categoryFilter = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const dates = [...getDaysInMonth(2026, 11), ...getYearDates(2027)];
+      const headers = ['Date', ...appState.habits.map(h => `"${h.icon} ${h.name}"`), 'Total', '%'];
+      const rows = [headers.join(',')];
+      dates.forEach(d => {
+        const k = toDateKey(d);
+        const l = appState.logs[k] || {};
+        let cnt = 0;
+        const cols = appState.habits.map(h => { const v = l[h.id] ? 1 : 0; cnt += v; return v; });
+        rows.push([k, ...cols, cnt, `${cnt * 10}%`].join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Habit-OS-2026-2027.csv';
+      a.click();
+      showToast('Exported CSV');
+    });
+
+    const modal = document.getElementById('confirm-modal');
+    document.getElementById('reset-data-btn').addEventListener('click', () => {
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      appState.logs = {};
+      appState.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
+      appState.selectedDateKey = toDateKey(getRealToday());
+      saveState(true);
+      refreshAll();
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      showToast('All data reset');
+    });
+  </script>
+</body>
+</html>
