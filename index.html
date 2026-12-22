@@ -1,13 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Daily Habit OS — Ultimate Tracker (2026–2027)</title>
+  <title>Aj Habit — Daily, Weekly &amp; Monthly OS (2026–2027)</title>
+  <!-- PWA / Personal Home Screen App Meta Tags -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aj Habit" />
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
@@ -25,22 +31,17 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            notion: {
-              lightBg: '#FFFFFF',
-              lightSidebar: '#F7F7F5',
-              lightHover: '#EFEFED',
-              lightBorder: '#E9E9E7',
-              lightText: '#37352F',
-              lightMuted: '#787774',
-              darkBg: '#191919',
-              darkSidebar: '#202020',
-              darkHover: '#2C2C2C',
-              darkBorder: '#2F2F2F',
-              darkText: '#D4D4D4',
-              darkMuted: '#9B9A97',
-              blue: '#2383E2',
-              green: '#0F7B6C',
-              orange: '#D9730D',
+            aj: {
+              bg: '#000000',
+              card: '#111111',
+              cardBorder: '#242424',
+              cell: '#1C1C1C',
+              cellBorder: '#2B2B2B',
+              red: '#E11D2E',
+              redGlow: '#DC2626',
+              lightBg: '#F6F6F7',
+              lightCard: '#FFFFFF',
+              lightBorder: '#E5E5E7',
             }
           }
         }
@@ -52,21 +53,29 @@
     html, body {
       overflow-x: hidden;
       font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(120, 119, 116, 0.28); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 119, 116, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 120, 120, 0.35); border-radius: 9999px; }
 
-    /* Notion Checkbox */
-    .notion-checkbox {
+    /* Signature radial red gradient glow for Habit Streak card */
+    .streak-glow-card {
+      background: radial-gradient(circle at 92% 95%, rgba(220, 38, 38, 0.68) 0%, rgba(127, 29, 29, 0.36) 35%, #111111 76%);
+    }
+    html.light .streak-glow-card {
+      background: radial-gradient(circle at 92% 95%, rgba(220, 38, 38, 0.24) 0%, rgba(254, 226, 226, 0.65) 42%, #FFFFFF 82%);
+    }
+
+    /* Custom rounded checkbox */
+    .os-checkbox {
       appearance: none;
       -webkit-appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1.5px solid #C4C4C0;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #3F3F46;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -75,30 +84,27 @@
       background-color: transparent;
       flex-shrink: 0;
     }
-    .dark .notion-checkbox { border-color: #555555; }
-    .notion-checkbox:hover {
-      border-color: #2383E2;
-      background-color: rgba(35, 131, 226, 0.08);
+    html.light .os-checkbox { border-color: #D4D4D8; }
+    .os-checkbox:hover {
+      border-color: #E11D2E;
+      background-color: rgba(225, 29, 46, 0.1);
     }
-    .notion-checkbox:checked {
-      background-color: #2383E2;
-      border-color: #2383E2;
+    .os-checkbox:checked {
+      background-color: #E11D2E;
+      border-color: #E11D2E;
     }
-    .notion-checkbox:checked::after {
+    .os-checkbox:checked::after {
       content: '';
       width: 11px;
       height: 6px;
-      border-left: 2.2px solid #FFFFFF;
-      border-bottom: 2.2px solid #FFFFFF;
+      border-left: 2.3px solid #FFFFFF;
+      border-bottom: 2.3px solid #FFFFFF;
       transform: rotate(-45deg) translate(1px, -1px);
     }
 
-    /* Minimum 44x44px tap targets on mobile */
-    @media (max-width: 640px) {
-      .tap-target {
-        min-width: 44px;
-        min-height: 44px;
-      }
+    .tap-target {
+      min-width: 40px;
+      min-height: 40px;
     }
 
     .sticky-col {
@@ -107,335 +113,308 @@
       z-index: 10;
     }
 
-    .notion-editable {
+    .os-editable {
       outline: none;
       border-radius: 4px;
-      transition: background-color 0.12s ease;
     }
-    .notion-editable:hover {
-      background-color: rgba(55, 53, 47, 0.05);
-    }
-    .dark .notion-editable:hover {
-      background-color: rgba(255, 255, 255, 0.06);
-    }
-    .notion-editable:focus {
-      background-color: rgba(35, 131, 226, 0.08);
-      box-shadow: 0 0 0 1.5px rgba(35, 131, 226, 0.45);
+    .os-editable:focus {
+      background-color: rgba(225, 29, 46, 0.12);
+      box-shadow: 0 0 0 1.5px rgba(225, 29, 46, 0.6);
     }
   </style>
 </head>
-<body class="bg-notion-lightBg text-notion-lightText dark:bg-notion-darkBg dark:text-notion-darkText font-sans antialiased transition-colors duration-200 selection:bg-blue-500/20">
+<body class="bg-aj-lightBg text-neutral-950 dark:bg-aj-bg dark:text-white font-sans antialiased transition-colors duration-200 selection:bg-red-600/25">
 
   <!-- Toast Notification -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-max max-w-[90vw]"></div>
 
-  <!-- Confirmation Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-[2px] p-4">
-    <div class="bg-white dark:bg-[#252525] border border-notion-lightBorder dark:border-notion-darkBorder rounded-xl shadow-xl max-w-md w-full p-5">
+  <!-- Reset Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#141414] border border-neutral-200 dark:border-[#2A2A2A] rounded-2xl shadow-2xl max-w-sm w-full p-5">
       <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-red-600/15 text-red-500 flex items-center justify-center shrink-0">
           <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-semibold text-base text-notion-lightText dark:text-white">Reset Habit OS Data?</h3>
-          <p class="text-sm text-notion-lightMuted dark:text-notion-darkMuted mt-1">
-            This will restore your 10 default habits and clear all saved checkmarks across 2026–2027 (both locally and in Firebase cloud).
+          <h3 class="font-bold text-base">Reset Aj Habit Data?</h3>
+          <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            Clears all Daily, Weekly, and Monthly checkmarks saved in this browser for 2026–2027.
           </p>
         </div>
       </div>
       <div class="flex justify-end gap-2 mt-5">
-        <button id="cancel-reset-btn" class="tap-target px-4 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition">
-          Cancel
-        </button>
-        <button id="confirm-reset-btn" class="tap-target px-4 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white transition">
-          Yes, Reset
-        </button>
+        <button id="cancel-reset-btn" class="px-4 py-2 text-sm font-semibold rounded-xl border border-neutral-200 dark:border-[#2A2A2A] hover:bg-neutral-100 dark:hover:bg-[#1F1F1F]">Cancel</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-aj-red hover:bg-red-700 text-white">Yes, Reset</button>
       </div>
     </div>
   </div>
 
-  <!-- Top Notion Header Bar -->
-  <header class="sticky top-0 z-30 min-h-[56px] px-3 sm:px-5 bg-notion-lightBg/95 dark:bg-notion-darkBg/95 backdrop-blur-md border-b border-notion-lightBorder dark:border-notion-darkBorder flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="text-xl">🎯</span>
-      <span id="breadcrumb-title" class="font-semibold text-sm sm:text-base truncate">Ajay Habit OS</span>
-      <span id="sync-status-badge" class="inline-flex items-center gap-1.5 ml-1 px-2.5 py-0.5 text-xs font-medium rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 h-16 px-3 sm:px-6 bg-aj-lightBg/95 dark:bg-aj-bg/95 backdrop-blur-md border-b border-neutral-200 dark:border-[#1A1A1A] flex items-center justify-between gap-2 max-w-5xl mx-auto">
+    <!-- Left: Red Circle Flame Logo + Brand -->
+    <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+      <div class="w-9 h-9 rounded-full bg-aj-red text-white flex items-center justify-center shadow-lg shadow-red-600/20 shrink-0">
+        <i data-lucide="flame" class="w-5 h-5 fill-white/20"></i>
+      </div>
+      <span class="font-bold text-base sm:text-lg tracking-tight truncate">Aj Habit</span>
+    </div>
+
+    <!-- Center: Pill Month Switcher -->
+    <div class="flex items-center justify-between bg-white dark:bg-[#141414] border border-neutral-200 dark:border-[#262626] rounded-full px-1.5 py-1 gap-1 sm:gap-2 min-w-[155px] sm:min-w-[190px]">
+      <button id="prev-month-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222222] transition" aria-label="Previous Month">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <span id="month-pill-label" class="text-xs sm:text-sm font-semibold tracking-tight whitespace-nowrap">Dec 2026</span>
+      <button id="next-month-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222222] transition" aria-label="Next Month">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Right: Compact Export CSV & Theme Toggle -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="export-csv-btn" title="Export CSV" class="w-9 h-9 rounded-xl bg-white dark:bg-[#141414] border border-neutral-200 dark:border-[#262626] flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:border-red-500/50 transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+      </button>
+      <button id="theme-toggle-btn" title="Toggle Dark/Light Mode" class="w-9 h-9 rounded-xl bg-white dark:bg-[#141414] border border-neutral-200 dark:border-[#262626] flex items-center justify-center text-neutral-700 dark:text-neutral-300 hover:border-red-500/50 transition">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+        <i data-lucide="moon" class="w-4 h-4 inline dark:hidden"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-24 space-y-4">
+
+    <!-- 2x2 (Desktop 4-Col) KPI Cards -->
+    <section aria-label="Monthly Summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- 1. TODAY -->
+      <div class="p-4 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder flex flex-col justify-between min-h-[132px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Today</span>
+          <span class="w-9 h-9 rounded-full bg-neutral-100 dark:bg-[#1F1F1F] border border-neutral-200 dark:border-[#2D2D2D] flex items-center justify-center text-neutral-800 dark:text-white shrink-0">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-today-count" class="text-2xl sm:text-3xl font-extrabold tracking-tight">0/12</div>
+          <div id="kpi-today-sub" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">0% completed</div>
+        </div>
+      </div>
+
+      <!-- 2. MONTH -->
+      <div class="p-4 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder flex flex-col justify-between min-h-[132px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Month</span>
+          <span class="w-9 h-9 rounded-full bg-red-500/15 border border-red-500/25 flex items-center justify-center text-aj-red shrink-0">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-month-pct" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-aj-red">0%</div>
+          <div id="kpi-month-sub" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">ticks this month</div>
+        </div>
+      </div>
+
+      <!-- 3. YEAR -->
+      <div class="p-4 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder flex flex-col justify-between min-h-[132px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Year</span>
+          <span class="w-9 h-9 rounded-full bg-neutral-100 dark:bg-[#1F1F1F] border border-neutral-200 dark:border-[#2D2D2D] flex items-center justify-center text-neutral-800 dark:text-white shrink-0">
+            <i data-lucide="calendar" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div id="kpi-year-pct" class="text-2xl sm:text-3xl font-extrabold tracking-tight">0%</div>
+          <div id="kpi-year-sub" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">2026 score</div>
+        </div>
+      </div>
+
+      <!-- 4. HABIT STREAK -->
+      <div class="p-4 rounded-[22px] streak-glow-card border border-red-500/25 dark:border-red-900/40 flex flex-col justify-between min-h-[132px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-neutral-700 dark:text-neutral-300">Habit Streak</span>
+          <span class="w-9 h-9 rounded-full bg-white/80 dark:bg-black/40 border border-red-500/30 flex items-center justify-center text-base shrink-0">
+            🔥
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpi-streak-num" class="text-2xl sm:text-3xl font-extrabold tracking-tight">0</span>
+            <span class="text-sm font-medium text-neutral-500 dark:text-neutral-300">days</span>
+          </div>
+          <div class="text-xs text-neutral-600 dark:text-neutral-300/80 mt-1">Daily logging streak</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pill Navigation Tabs -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="inline-flex p-1 rounded-full bg-white dark:bg-[#111111] border border-aj-lightBorder dark:border-aj-cardBorder overflow-x-auto max-w-full">
+        <button data-tab="overview" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition">Heatmap</button>
+        <button data-tab="tasks" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition">Today &amp; Tasks</button>
+        <button data-tab="matrix" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition">Matrix</button>
+        <button data-tab="stats" class="tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition">Stats</button>
+      </div>
+
+      <span id="sync-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full bg-white dark:bg-[#141414] border border-neutral-200 dark:border-[#262626] text-neutral-600 dark:text-neutral-400">
         <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
         <span id="sync-text">Connecting...</span>
       </span>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="export-csv-btn" title="Export CSV" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition">
-        <i data-lucide="download" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Export CSV</span>
-      </button>
-      <button id="reset-data-btn" title="Reset Data" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 transition">
-        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Reset</span>
-      </button>
-      <button id="theme-toggle-btn" title="Toggle Theme" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg bg-notion-lightSidebar dark:bg-notion-darkSidebar border border-notion-lightBorder dark:border-notion-darkBorder hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition">
-        <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
-        <i data-lucide="moon" class="w-4 h-4 inline dark:hidden text-slate-700"></i>
-        <span id="theme-label" class="hidden md:inline">Dark</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Subtle Cover Banner -->
-  <div class="relative w-full h-24 sm:h-36 overflow-hidden border-b border-notion-lightBorder dark:border-notion-darkBorder bg-gradient-to-r from-sky-100 via-indigo-100 to-emerald-100 dark:from-[#1E2530] dark:via-[#232030] dark:to-[#1B2B26]">
-    <div class="absolute inset-0 opacity-35 dark:opacity-20" style="background-image: radial-gradient(#64748b 1px, transparent 1px); background-size: 20px 20px;"></div>
-    <div class="max-w-7xl mx-auto h-full px-4 sm:px-8 flex items-end justify-end pb-2.5">
-      <span id="cover-badge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-white/75 dark:bg-black/45 backdrop-blur-sm text-notion-lightMuted dark:text-notion-darkMuted border border-black/5 dark:border-white/10">
-        Ultimate Tracker • 2026–2027
-      </span>
-    </div>
-  </div>
-
-  <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-8 pb-20">
-    <!-- Overlapping Icon & Title -->
-    <div class="relative -mt-8 sm:-mt-10 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-      <div>
-        <div class="w-14 h-14 sm:w-18 sm:h-18 rounded-2xl bg-white dark:bg-[#222222] border border-notion-lightBorder dark:border-notion-darkBorder shadow-sm flex items-center justify-center text-3xl sm:text-4xl select-none">
-          🎯
+    <!-- TAB 1: DAILY ACTIVITY HEATMAP (Default) -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="p-4 sm:p-6 rounded-[24px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight">Daily Activity Heatmap</h2>
+            <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">Tap any date (up to Dec 31, 2027) to log habits directly.</p>
+          </div>
+          <button id="jump-today-btn" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-aj-red/15 text-aj-red border border-aj-red/30 hover:bg-aj-red hover:text-white transition shrink-0">Today</button>
         </div>
-        <h1 id="page-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-notion-lightText dark:text-white mt-2">
-          Daily Habit OS — Ultimate Tracker
-        </h1>
-        <p class="text-sm text-notion-lightMuted dark:text-notion-darkMuted mt-0.5">
-          Real-time synced via Firebase (`ajayhabit`). Opens automatically to today’s date with full 2026–2027 history.
-        </p>
-      </div>
 
-      <!-- Month Selector + Jump to Today -->
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="month-selector" class="tap-target px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkSidebar outline-none cursor-pointer"></select>
-        <button id="jump-today-btn" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-          <i data-lucide="calendar-check" class="w-4 h-4"></i>
-          <span>Today</span>
+        <!-- Legend -->
+        <div class="flex items-center gap-4 mt-3.5 mb-5 text-xs text-neutral-500 dark:text-neutral-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-[4px] bg-aj-red inline-block"></span> Logged</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-[4px] bg-neutral-200 dark:bg-[#2A2A2A] inline-block"></span> No Entry</span>
+        </div>
+
+        <!-- Day-of-week headers -->
+        <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-semibold tracking-wider text-neutral-400 dark:text-neutral-500 uppercase mb-2.5">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div id="calendar-heatmap-grid" class="grid grid-cols-7 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TODAY & TASKS -->
+    <section id="tab-tasks" class="tab-panel hidden space-y-4">
+      <!-- Date Switcher -->
+      <div class="p-3 rounded-[20px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder flex items-center justify-between gap-2">
+        <button id="prev-day-btn" class="tap-target rounded-xl border border-neutral-200 dark:border-[#2A2A2A] flex items-center justify-center hover:border-red-500/50 transition" aria-label="Previous day">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div class="text-center">
+          <div id="selected-date-text" class="text-sm sm:text-base font-bold"></div>
+          <div id="selected-dow-text" class="text-xs text-neutral-500 dark:text-neutral-400"></div>
+        </div>
+        <button id="next-day-btn" class="tap-target rounded-xl border border-neutral-200 dark:border-[#2A2A2A] flex items-center justify-center hover:border-red-500/50 transition" aria-label="Next day">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
         </button>
       </div>
-    </div>
 
-    <!-- Live Roll-Up KPI Metrics -->
-    <section aria-label="Live Habit Summary" class="p-4 sm:p-5 rounded-xl bg-notion-lightSidebar dark:bg-notion-darkSidebar border border-notion-lightBorder dark:border-notion-darkBorder mb-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-notion-lightMuted dark:text-notion-darkMuted">
-          <span>⚡</span>
-          <span id="kpi-section-title">Live Roll-Up Metrics</span>
+      <!-- Daily Habits (12) -->
+      <div class="p-4 sm:p-5 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-base font-bold tracking-tight flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-aj-red"></span>
+              Daily Habits (12)
+            </h2>
+            <p id="daily-sub-badge" class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">0/12 completed</p>
+          </div>
+          <button id="check-all-day-btn" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-aj-red text-white hover:bg-red-700 transition">
+            Check All 12
+          </button>
         </div>
-        <span id="today-date-label" class="text-xs sm:text-sm font-mono text-notion-lightMuted dark:text-notion-darkMuted"></span>
+        <div id="today-habits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">Today's Completion</span>
-            <span class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base">✅</span>
+      <!-- Weekly (4) & Monthly (2) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="p-4 sm:p-5 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold tracking-tight">Weekly Tasks (4)</h2>
+              <p id="current-week-label" class="text-xs text-neutral-500 dark:text-neutral-400 font-mono mt-0.5"></p>
+            </div>
+            <span id="weekly-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-aj-red text-white">0/4</span>
           </div>
-          <div class="mt-2.5 flex items-baseline gap-2">
-            <span id="kpi-today-count" class="text-2xl font-bold tracking-tight">0/10</span>
-            <span id="kpi-today-pct" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">0%</span>
-          </div>
-          <div class="w-full h-2 bg-notion-lightHover dark:bg-notion-darkHover rounded-full overflow-hidden mt-3">
-            <div id="kpi-today-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
+          <div id="weekly-tasks-list" class="space-y-2"></div>
         </div>
 
-        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">Best Master Streak</span>
-            <span class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base">🔥</span>
+        <div class="p-4 sm:p-5 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold tracking-tight">Monthly Tasks (2)</h2>
+              <p id="current-month-task-label" class="text-xs text-neutral-500 dark:text-neutral-400 font-mono mt-0.5"></p>
+            </div>
+            <span id="monthly-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-aj-red text-white">0/2</span>
           </div>
-          <div class="mt-2.5 flex items-baseline gap-2">
-            <span id="kpi-master-streak" class="text-2xl font-bold tracking-tight">0 Days</span>
-          </div>
-          <p class="text-xs text-notion-lightMuted dark:text-notion-darkMuted mt-2.5">
-            Consecutive days with ≥ 70% (7/10) habits done
-          </p>
-        </div>
-
-        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span id="kpi-month-label" class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">This Month Consistency</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base">📈</span>
-          </div>
-          <div class="mt-2.5 flex items-baseline gap-2">
-            <span id="kpi-month-pct" class="text-2xl font-bold tracking-tight">0%</span>
-            <span id="kpi-month-ticks" class="text-xs font-mono text-notion-lightMuted dark:text-notion-darkMuted">(0 / 310 ticks)</span>
-          </div>
-          <div class="w-full h-2 bg-notion-lightHover dark:bg-notion-darkHover rounded-full overflow-hidden mt-3">
-            <div id="kpi-month-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-white dark:bg-notion-darkBg border border-notion-lightBorder dark:border-notion-darkBorder flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span id="kpi-year-label" class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted">This Year Consistency</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base">🏆</span>
-          </div>
-          <div class="mt-2.5 flex items-baseline gap-2">
-            <span id="kpi-year-pct" class="text-2xl font-bold tracking-tight">0%</span>
-            <span id="kpi-year-ticks" class="text-xs font-mono text-notion-lightMuted dark:text-notion-darkMuted">(0 / 3650 ticks)</span>
-          </div>
-          <div class="w-full h-2 bg-notion-lightHover dark:bg-notion-darkHover rounded-full overflow-hidden mt-3">
-            <div id="kpi-year-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
+          <div id="monthly-tasks-list" class="space-y-2"></div>
         </div>
       </div>
     </section>
 
-    <!-- Navigation Tabs -->
-    <div class="border-b border-notion-lightBorder dark:border-notion-darkBorder mb-5">
-      <div class="flex sm:hidden items-center justify-between pb-2">
-        <span id="mobile-active-tab-label" class="text-sm font-semibold">📋 Today's Checklist</span>
-        <button id="mobile-menu-toggle" class="tap-target inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder bg-notion-lightSidebar dark:bg-notion-darkSidebar">
-          <i data-lucide="menu" class="w-4 h-4"></i>
-          <span>Views</span>
-        </button>
-      </div>
-
-      <nav id="tabs-nav" class="hidden sm:flex flex-col sm:flex-row items-stretch sm:items-center gap-1 pb-2 sm:pb-0" role="tablist">
-        <button data-tab="today" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
-          <span>📋</span><span>Today's Checklist</span>
-        </button>
-        <button data-tab="matrix" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
-          <span>🗓️</span><span>Monthly Matrix</span>
-        </button>
-        <button data-tab="analytics" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
-          <span>📊</span><span>Graphs & Analytics</span>
-        </button>
-        <button data-tab="streaks" class="tab-btn tap-target px-3 py-2.5 text-sm font-medium whitespace-nowrap flex items-center gap-2 border-b-2 transition">
-          <span>🏆</span><span>Habit Streaks</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- TAB 1: TODAY'S CHECKLIST -->
-    <div id="tab-today" class="tab-panel block space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button id="prev-day-btn" class="tap-target w-11 h-11 rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder flex items-center justify-center hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition" aria-label="Previous day">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-          </button>
-          <div class="px-3.5 py-2 rounded-lg bg-notion-lightSidebar dark:bg-notion-darkSidebar border border-notion-lightBorder dark:border-notion-darkBorder text-center min-w-[175px]">
-            <div id="selected-date-text" class="text-sm font-bold"></div>
-            <div id="selected-dow-text" class="text-xs text-notion-lightMuted dark:text-notion-darkMuted"></div>
-          </div>
-          <button id="next-day-btn" class="tap-target w-11 h-11 rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder flex items-center justify-center hover:bg-notion-lightHover dark:hover:bg-notion-darkHover transition" aria-label="Next day">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-          </button>
+    <!-- TAB 3: MATRIX -->
+    <section id="tab-matrix" class="tab-panel hidden space-y-3">
+      <div class="p-4 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="matrix-subtitle" class="text-sm font-bold"></span>
+          <span class="text-xs text-neutral-500 dark:text-neutral-400">Tap name/emoji to edit • Swipe sideways →</span>
         </div>
-
-        <button id="check-all-day-btn" class="tap-target px-4 py-2 text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
-          Mark All 10 Done
-        </button>
-      </div>
-
-      <div id="today-habits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </div>
-
-    <!-- TAB 2: MONTHLY MATRIX -->
-    <div id="tab-matrix" class="tab-panel hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span id="matrix-subtitle" class="text-sm font-medium text-notion-lightMuted dark:text-notion-darkMuted"></span>
-        <span class="text-xs text-notion-lightMuted dark:text-notion-darkMuted">Click habit name/icon to edit • Swipe sideways to view all days →</span>
-      </div>
-
-      <div class="rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder overflow-hidden bg-white dark:bg-notion-darkBg">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto rounded-xl border border-neutral-200 dark:border-[#262626]">
           <table class="w-full border-collapse text-left text-sm">
             <thead>
-              <tr id="matrix-header-row" class="bg-notion-lightSidebar dark:bg-notion-darkSidebar border-b border-notion-lightBorder dark:border-notion-darkBorder text-xs font-medium text-notion-lightMuted dark:text-notion-darkMuted"></tr>
+              <tr id="matrix-header-row" class="bg-neutral-50 dark:bg-[#181818] border-b border-neutral-200 dark:border-[#262626] text-xs font-semibold text-neutral-500 dark:text-neutral-400"></tr>
             </thead>
-            <tbody id="matrix-body" class="divide-y divide-notion-lightBorder dark:divide-notion-darkBorder"></tbody>
+            <tbody id="matrix-body" class="divide-y divide-neutral-200 dark:divide-[#1F1F1F]"></tbody>
             <tfoot>
-              <tr id="matrix-footer-row" class="bg-notion-lightSidebar/80 dark:bg-notion-darkSidebar/80 border-t border-notion-lightBorder dark:border-notion-darkBorder font-medium text-xs"></tr>
+              <tr id="matrix-footer-row" class="bg-neutral-50 dark:bg-[#181818] border-t border-neutral-200 dark:border-[#262626] font-semibold text-xs"></tr>
             </tfoot>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- TAB 3: GRAPHS & ANALYTICS -->
-    <div id="tab-analytics" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="p-5 rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkBg">
-          <h3 id="trend-chart-title" class="font-semibold text-base">Daily Completion Trend</h3>
-          <p class="text-xs text-notion-lightMuted dark:text-notion-darkMuted mb-4">Percentage of your 10 habits completed each day</p>
-          <div class="relative h-64 w-full">
+    <!-- TAB 4: STATS & GRAPHS -->
+    <section id="tab-stats" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="p-4 sm:p-5 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+          <h3 id="trend-chart-title" class="font-bold text-base">Daily Trend</h3>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-4">Percentage of your 12 daily habits completed</p>
+          <div class="relative h-60 w-full">
             <canvas id="trendChart"></canvas>
           </div>
         </div>
 
-        <div class="p-5 rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkBg">
-          <h3 id="bar-chart-title" class="font-semibold text-base">Habit Consistency Breakdown</h3>
-          <p class="text-xs text-notion-lightMuted dark:text-notion-darkMuted mb-4">Monthly completion rate across all 10 habits</p>
-          <div class="relative h-64 w-full">
+        <div class="p-4 sm:p-5 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder">
+          <h3 id="bar-chart-title" class="font-bold text-base">Habit Breakdown</h3>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-4">Monthly completion rate across all 12 daily habits</p>
+          <div class="relative h-72 w-full">
             <canvas id="habitBarChart"></canvas>
           </div>
         </div>
       </div>
 
-      <div class="p-5 rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkBg">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 id="heatmap-title" class="font-semibold text-base">Monthly Habit Heatmap</h3>
-          <div class="flex items-center gap-1.5 text-xs text-notion-lightMuted dark:text-notion-darkMuted">
-            <span>0%</span>
-            <span class="w-3.5 h-3.5 rounded-sm bg-notion-lightHover dark:bg-notion-darkHover border border-black/5"></span>
-            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-200 dark:bg-emerald-950"></span>
-            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-400 dark:bg-emerald-800"></span>
-            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-500 dark:bg-emerald-600"></span>
-            <span class="w-3.5 h-3.5 rounded-sm bg-emerald-600 dark:bg-emerald-500"></span>
-            <span>100%</span>
-          </div>
+      <div class="p-4 sm:p-5 rounded-[22px] bg-white dark:bg-aj-card border border-aj-lightBorder dark:border-aj-cardBorder flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-sm">Google Drive Backup &amp; Storage</h3>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Save a JSON backup to your Google Drive or restore anytime.</p>
         </div>
-        <div id="heatmap-grid" class="grid grid-cols-7 sm:grid-cols-11 md:grid-cols-16 gap-2"></div>
-      </div>
-    </div>
-
-    <!-- TAB 4: HABIT STREAKS -->
-    <div id="tab-streaks" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm text-notion-lightMuted dark:text-notion-darkMuted">Live roll-up across the selected month and full year.</p>
-        <div class="flex items-center gap-2">
-          <label for="category-filter" class="text-xs text-notion-lightMuted dark:text-notion-darkMuted">Category:</label>
-          <select id="category-filter" class="tap-target text-xs px-3 py-1.5 rounded-lg border border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkSidebar outline-none">
-            <option value="ALL">All Categories (10)</option>
-            <option value="Health">Health</option>
-            <option value="Focus">Focus</option>
-            <option value="Growth">Growth</option>
-            <option value="Mindfulness">Mindfulness</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="backup-json-btn" class="px-4 py-2 text-xs font-semibold rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition">
+            Backup JSON
+          </button>
+          <label for="restore-json-input" class="px-4 py-2 text-xs font-semibold rounded-xl border border-neutral-300 dark:border-[#333] hover:border-red-500/50 cursor-pointer transition">
+            Restore
+          </label>
+          <input id="restore-json-input" type="file" accept="application/json" class="hidden" />
+          <button id="reset-data-btn" class="px-4 py-2 text-xs font-semibold rounded-xl border border-red-500/40 text-aj-red hover:bg-aj-red hover:text-white transition">
+            Reset All Data
+          </button>
         </div>
       </div>
-
-      <div class="rounded-xl border border-notion-lightBorder dark:border-notion-darkBorder overflow-hidden bg-white dark:bg-notion-darkBg">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-notion-lightSidebar dark:bg-notion-darkSidebar border-b border-notion-lightBorder dark:border-notion-darkBorder text-xs font-medium text-notion-lightMuted dark:text-notion-darkMuted">
-                <th class="py-3 px-4">Habit</th>
-                <th class="py-3 px-4">Category</th>
-                <th class="py-3 px-4">Month Best Streak</th>
-                <th class="py-3 px-4">Month Ticks</th>
-                <th class="py-3 px-4">Month %</th>
-                <th class="py-3 px-4">Year %</th>
-                <th class="py-3 px-4">Status</th>
-              </tr>
-            </thead>
-            <tbody id="streaks-table-body" class="divide-y divide-notion-lightBorder dark:divide-notion-darkBorder"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    </section>
   </main>
 
   <script type="module">
-    // =========================================================================
-    // 1. YOUR FIREBASE CONFIG (cleaned & fixed — no broken newline in string)
-    // =========================================================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCVlSx2-6N7iivaFtXwWToWZBoF-1ju-pY",
       authDomain: "ajayhabit.firebaseapp.com",
@@ -446,64 +425,69 @@
       measurementId: "G-D8BQGWDZF9"
     };
 
-    const WORKSPACE_DOC_ID = "ajay_habit_os_2026_2027";
-    const STORAGE_KEY = "daily_habit_os_2026_2027_v1";
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'aj-habit-tracker';
+    const WORKSPACE_DOC_ID = "ajay_habit_os_v2_red_black";
 
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    let db = null;
+    let docRef = null;
+    let cloudEnabled = false;
+    let currentUser = null;
+
+    function updateSyncBadge(mode, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = "w-1.5 h-1.5 rounded-full ";
+      if (mode === 'synced') dot.className += "bg-emerald-500 animate-pulse";
+      else if (mode === 'saving') dot.className += "bg-aj-red animate-ping";
+      else if (mode === 'error') dot.className += "bg-red-500";
+      else dot.className += "bg-amber-500";
+    }
+
+    const STORAGE_KEY = "aj_habit_preview_local_v1";
+
+    // Always get the real current date in Indian Standard Time (Asia/Kolkata)
+    function getISTToday() {
+      const istString = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // YYYY-MM-DD
+      const [y, m, d] = istString.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    let TODAY_DATE = getISTToday();
+    let lastISTKey = `${TODAY_DATE.getFullYear()}-${String(TODAY_DATE.getMonth() + 1).padStart(2, '0')}-${String(TODAY_DATE.getDate()).padStart(2, '0')}`;
 
     const DEFAULT_HABITS = [
-      { id: 'h1',  icon: '💧', name: 'Water 3.5+ Ltrs',         category: 'Health' },
-      { id: 'h2',  icon: '🏃', name: 'Exercise/10K Steps',      category: 'Health' },
-      { id: 'h3',  icon: '📖', name: 'Read Book (30 Mins)',     category: 'Growth' },
-      { id: 'h4',  icon: '✨', name: 'Hair / Skin Care',        category: 'Health' },
-      { id: 'h5',  icon: '😴', name: 'Sleep 6.5h+',             category: 'Health' },
-      { id: 'h6',  icon: '🥗', name: 'No Junk',                 category: 'Health' },
-      { id: 'h7',  icon: '✍️', name: 'Journal',                 category: 'Mindfulness' },
-      { id: 'h8',  icon: '📚', name: 'Study 4Hr +',             category: 'Growth' },
-      { id: 'h9',  icon: '📵', name: 'Screen limit 5 Hr Limit', category: 'Focus' },
-      { id: 'h10', icon: '⏰', name: 'Wake early',              category: 'Focus' },
+      { id: 'h1',  icon: '🫖', name: 'Drink Hot Jeera Water (Morning)', category: 'Health' },
+      { id: 'h2',  icon: '🏋️', name: 'Workout (30 Min+)',               category: 'Health' },
+      { id: 'h3',  icon: '🚶', name: 'Walk (8k+ Steps)',                category: 'Health' },
+      { id: 'h4',  icon: '✨', name: 'Personal Care (Hair & Skin)',     category: 'Routine' },
+      { id: 'h5',  icon: '📖', name: 'Read Book (30 Mins)',             category: 'Growth' },
+      { id: 'h6',  icon: '📚', name: 'Study (4 Hours+)',                category: 'Growth' },
+      { id: 'h7',  icon: '🎬', name: 'Content Prep',                    category: 'Focus' },
+      { id: 'h8',  icon: '🍽️', name: '10 Min Walk After Meal',          category: 'Health' },
+      { id: 'h9',  icon: '👔', name: 'Sort Outfit & Iron It',           category: 'Routine' },
+      { id: 'h10', icon: '🪥', name: 'Brush Twice',                     category: 'Routine' },
+      { id: 'h11', icon: '✍️', name: 'Journal & Plan Next Day',         category: 'Mindfulness' },
+      { id: 'h12', icon: '💸', name: 'Expense Tracker',                 category: 'Focus' },
     ];
 
-    const CATEGORY_STYLES = {
-      Health: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
-      Focus: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20',
-      Growth: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20',
-      Mindfulness: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20',
-    };
+    const DEFAULT_WEEKLY_TASKS = [
+      { id: 'w1', icon: '🎥', name: 'Content / B-Rolls Record' },
+      { id: 'w2', icon: '🧹', name: 'Refill & Clean Everything' },
+      { id: 'w3', icon: '💈', name: 'Trim & Groom' },
+      { id: 'w4', icon: '📅', name: 'Plan Next Week Calendar' },
+    ];
+
+    const DEFAULT_MONTHLY_TASKS = [
+      { id: 'm1', icon: '📈', name: 'Invest Money' },
+      { id: 'm2', icon: '🧾', name: 'Checkup Progress' },
+    ];
 
     const AVAILABLE_MONTHS = [
       { year: 2026, month: 11 },
       ...Array.from({ length: 12 }, (_, m) => ({ year: 2027, month: m }))
     ];
-
-    let db = null;
-    let docRef = null;
-    let cloudEnabled = false;
-
-    function updateSyncBadge(mode, text) {
-      const badge = document.getElementById('sync-status-badge');
-      const dot = document.getElementById('sync-dot');
-      const label = document.getElementById('sync-text');
-      label.textContent = text;
-
-      badge.className = "inline-flex items-center gap-1.5 ml-1 px-2.5 py-0.5 text-xs font-medium rounded-full border ";
-      dot.className = "w-1.5 h-1.5 rounded-full ";
-
-      if (mode === 'synced') {
-        badge.className += "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
-        dot.className += "bg-emerald-500 animate-pulse";
-      } else if (mode === 'saving') {
-        badge.className += "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20";
-        dot.className += "bg-blue-500 animate-ping";
-      } else if (mode === 'error') {
-        badge.className += "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20";
-        dot.className += "bg-red-500";
-      } else {
-        badge.className += "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20";
-        dot.className += "bg-amber-500";
-      }
-    }
 
     function toDateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -514,92 +498,116 @@
       return new Date(y, m - 1, d);
     }
 
-    function getRealToday() {
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    function getWeekKey(dateObj) {
+      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function getMonthKey(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
     }
 
     function getDaysInMonth(year, month) {
       const count = new Date(year, month + 1, 0).getDate();
-      const arr = [];
-      for (let d = 1; d <= count; d++) arr.push(new Date(year, month, d));
-      return arr;
+      return Array.from({ length: count }, (_, i) => new Date(year, month, i + 1));
     }
 
     function getYearDates(year) {
-      const arr = [];
       const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
       const total = isLeap ? 366 : 365;
-      for (let i = 0; i < total; i++) arr.push(new Date(year, 0, 1 + i));
-      return arr;
+      return Array.from({ length: total }, (_, i) => new Date(year, 0, 1 + i));
     }
 
-    function monthName(year, month) {
+    function shortMonthYear(year, month) {
+      return new Date(year, month, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function longMonthYear(year, month) {
       return new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     }
 
-    function shortMonthName(year, month) {
-      return new Date(year, month, 1).toLocaleDateString('en-US', { month: 'short' });
-    }
-
-    const realToday = getRealToday();
     let appState = {
-      theme: 'light',
+      theme: 'dark',
       habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+      weeklyTasks: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_TASKS)),
+      monthlyTasks: JSON.parse(JSON.stringify(DEFAULT_MONTHLY_TASKS)),
       logs: {},
-      selectedDateKey: toDateKey(realToday),
-      activeTab: 'today',
-      categoryFilter: 'ALL'
+      weeklyLogs: {},
+      monthlyLogs: {},
+      viewMonthIdx: 0,
+      selectedDateKey: toDateKey(TODAY_DATE),
+      activeTab: 'overview'
     };
 
-    function loadLocalState() {
+    function syncMonthIdxToDate(d) {
+      const idx = AVAILABLE_MONTHS.findIndex(m => m.year === d.getFullYear() && m.month === d.getMonth());
+      appState.viewMonthIdx = idx >= 0 ? idx : 0;
+    }
+
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.logs) {
-            appState.theme = parsed.theme || 'light';
-            appState.habits = Array.isArray(parsed.habits) && parsed.habits.length === 10
-              ? parsed.habits
-              : JSON.parse(JSON.stringify(DEFAULT_HABITS));
-            appState.logs = parsed.logs;
+          if (parsed) {
+            appState.theme = parsed.theme || 'dark';
+            if (Array.isArray(parsed.habits) && parsed.habits.length === DEFAULT_HABITS.length) appState.habits = parsed.habits;
+            if (Array.isArray(parsed.weeklyTasks) && parsed.weeklyTasks.length === DEFAULT_WEEKLY_TASKS.length) appState.weeklyTasks = parsed.weeklyTasks;
+            if (Array.isArray(parsed.monthlyTasks) && parsed.monthlyTasks.length === DEFAULT_MONTHLY_TASKS.length) appState.monthlyTasks = parsed.monthlyTasks;
+            if (parsed.logs) appState.logs = parsed.logs;
+            if (parsed.weeklyLogs) appState.weeklyLogs = parsed.weeklyLogs;
+            if (parsed.monthlyLogs) appState.monthlyLogs = parsed.monthlyLogs;
           }
         }
       } catch (e) {}
-      appState.selectedDateKey = toDateKey(getRealToday());
+      appState.selectedDateKey = toDateKey(TODAY_DATE);
+      syncMonthIdxToDate(TODAY_DATE);
     }
 
-    async function saveState(syncToCloud = true) {
+    function saveState(syncToCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           theme: appState.theme,
           habits: appState.habits,
-          logs: appState.logs
+          weeklyTasks: appState.weeklyTasks,
+          monthlyTasks: appState.monthlyTasks,
+          logs: appState.logs,
+          weeklyLogs: appState.weeklyLogs,
+          monthlyLogs: appState.monthlyLogs
         }));
       } catch (e) {}
 
-      if (syncToCloud && cloudEnabled && docRef) {
+      if (syncToCloud && cloudEnabled && docRef && currentUser) {
         updateSyncBadge('saving', 'Syncing...');
-        try {
-          await setDoc(docRef, {
-            habits: appState.habits,
-            logs: appState.logs,
-            updatedAt: Date.now()
-          }, { merge: true });
+        setDoc(docRef, {
+          habits: appState.habits,
+          weeklyTasks: appState.weeklyTasks,
+          monthlyTasks: appState.monthlyTasks,
+          logs: appState.logs,
+          weeklyLogs: appState.weeklyLogs,
+          monthlyLogs: appState.monthlyLogs,
+          updatedAt: Date.now()
+        }, { merge: true }).then(() => {
           updateSyncBadge('synced', 'Cloud Synced');
-        } catch (err) {
+        }).catch((err) => {
           console.error('Firebase save error:', err);
           updateSyncBadge('error', 'Sync Error');
-          showToast('Cloud sync failed — saved locally');
-        }
+        });
       }
     }
 
-    function initFirebaseSync() {
+    async function initFirebaseSync() {
       try {
         const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
         db = getFirestore(app);
-        docRef = doc(db, "habit_tracker", WORKSPACE_DOC_ID);
+        docRef = doc(db, 'artifacts', appId, 'public', 'data', 'habit_tracker', WORKSPACE_DOC_ID);
         cloudEnabled = true;
         updateSyncBadge('saving', 'Connecting...');
 
@@ -607,7 +615,11 @@
           if (snapshot.exists()) {
             const data = snapshot.data();
             if (data.logs) appState.logs = data.logs;
-            if (Array.isArray(data.habits) && data.habits.length === 10) appState.habits = data.habits;
+            if (data.weeklyLogs) appState.weeklyLogs = data.weeklyLogs;
+            if (data.monthlyLogs) appState.monthlyLogs = data.monthlyLogs;
+            if (Array.isArray(data.habits) && data.habits.length === DEFAULT_HABITS.length) appState.habits = data.habits;
+            if (Array.isArray(data.weeklyTasks) && data.weeklyTasks.length === DEFAULT_WEEKLY_TASKS.length) appState.weeklyTasks = data.weeklyTasks;
+            if (Array.isArray(data.monthlyTasks) && data.monthlyTasks.length === DEFAULT_MONTHLY_TASKS.length) appState.monthlyTasks = data.monthlyTasks;
             saveState(false);
             refreshAll();
           } else {
@@ -620,251 +632,246 @@
         });
       } catch (err) {
         console.error('Firebase init failed:', err);
-        updateSyncBadge('error', 'Config Error');
+        updateSyncBadge('error', 'Auth/Config Error');
       }
     }
 
     function showToast(msg) {
       const c = document.getElementById('toast-container');
       const el = document.createElement('div');
-      el.className = 'px-4 py-2 rounded-lg bg-[#252525] dark:bg-white text-white dark:text-[#191919] text-sm font-medium shadow-lg transition-opacity duration-200';
+      el.className = 'px-4 py-2 rounded-full bg-white text-black dark:bg-[#1C1C1C] dark:text-white border border-neutral-200 dark:border-[#333] text-xs font-semibold shadow-xl transition-opacity duration-200';
       el.textContent = msg;
       c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2000);
-    }
-
-    function populateMonthSelector() {
-      const sel = document.getElementById('month-selector');
-      sel.innerHTML = AVAILABLE_MONTHS.map(m =>
-        `<option value="${m.year}-${m.month}">${monthName(m.year, m.month)}</option>`
-      ).join('');
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 1800);
     }
 
     function calculateMetrics() {
-      const todayDate = getRealToday();
-      const todayKey = toDateKey(todayDate);
+      const { year: selYear, month: selMonth } = AVAILABLE_MONTHS[appState.viewMonthIdx];
+      const todayKey = toDateKey(TODAY_DATE);
       const selectedDate = parseDateKey(appState.selectedDateKey);
-      const selYear = selectedDate.getFullYear();
-      const selMonth = selectedDate.getMonth();
-
+      const totalHabits = appState.habits.length;
       const monthDates = getDaysInMonth(selYear, selMonth);
       const yearDates = getYearDates(selYear);
 
       const todayLog = appState.logs[todayKey] || {};
       const todayDone = appState.habits.reduce((a, h) => a + (todayLog[h.id] ? 1 : 0), 0);
-      const todayPct = Math.round((todayDone / 10) * 100);
+      const todayPct = Math.round((todayDone / totalHabits) * 100);
 
-      let masterStreak = 0, runM = 0;
-      monthDates.forEach(d => {
-        const l = appState.logs[toDateKey(d)] || {};
+      let activeStreak = 0;
+      const checkDate = new Date(TODAY_DATE);
+      for (let i = 0; i < 400; i++) {
+        const k = toDateKey(checkDate);
+        const l = appState.logs[k] || {};
         const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
-        if (cnt >= 7) { runM++; if (runM > masterStreak) masterStreak = runM; }
-        else runM = 0;
-      });
+        if (cnt > 0) {
+          activeStreak++;
+        } else if (i === 0) {
+          // today can still be unlogged without breaking yesterday's streak
+        } else {
+          break;
+        }
+        checkDate.setDate(checkDate.getDate() - 1);
+      }
 
       let monthTicks = 0;
       monthDates.forEach(d => {
         const l = appState.logs[toDateKey(d)] || {};
         monthTicks += appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
       });
-      const monthTotalPossible = monthDates.length * 10;
-      const monthPct = Math.round((monthTicks / monthTotalPossible) * 100);
+      const monthPct = Math.round((monthTicks / (monthDates.length * totalHabits)) * 100);
 
       let yearTicks = 0;
       yearDates.forEach(d => {
         const l = appState.logs[toDateKey(d)] || {};
         yearTicks += appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
       });
-      const yearTotalPossible = yearDates.length * 10;
-      const yearPct = Math.round((yearTicks / yearTotalPossible) * 100);
+      const yearPct = Math.round((yearTicks / (yearDates.length * totalHabits)) * 100);
 
       const habitStats = appState.habits.map(h => {
-        let bestM = 0, run = 0, totalM = 0, totalY = 0;
+        let bestM = 0, run = 0, totalM = 0;
         monthDates.forEach(d => {
           if (appState.logs[toDateKey(d)]?.[h.id]) {
             run++; totalM++;
             if (run > bestM) bestM = run;
           } else run = 0;
         });
-        yearDates.forEach(d => {
-          if (appState.logs[toDateKey(d)]?.[h.id]) totalY++;
-        });
-        return {
-          ...h,
-          bestM,
-          totalM,
-          pctM: Math.round((totalM / monthDates.length) * 100),
-          pctY: Math.round((totalY / yearDates.length) * 100)
-        };
+        return { ...h, bestM, totalM, pctM: Math.round((totalM / monthDates.length) * 100) };
       });
 
       return {
-        todayKey, todayDate, selectedDate, selYear, selMonth,
-        monthDates, yearDates, todayDone, todayPct,
-        masterStreak, monthTicks, monthTotalPossible, monthPct,
-        yearTicks, yearTotalPossible, yearPct, habitStats
+        selYear, selMonth, todayKey, selectedDate, totalHabits,
+        monthDates, todayDone, todayPct, activeStreak, monthTicks, monthPct,
+        yearTicks, yearPct, habitStats
       };
     }
 
     function renderKPIs(m) {
-      const mName = monthName(m.selYear, m.selMonth);
-      const shortM = shortMonthName(m.selYear, m.selMonth);
-      document.getElementById('kpi-section-title').textContent = `Live ${mName} Roll-Up Metrics`;
-      document.getElementById('cover-badge').textContent = `Ultimate Tracker • ${mName}`;
-      document.getElementById('today-date-label').textContent = `Today: ${m.todayDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}`;
-
-      const selVal = `${m.selYear}-${m.selMonth}`;
-      const selEl = document.getElementById('month-selector');
-      if ([...selEl.options].some(o => o.value === selVal)) selEl.value = selVal;
-
-      document.getElementById('kpi-today-count').textContent = `${m.todayDone}/10`;
-      document.getElementById('kpi-today-pct').textContent = `${m.todayPct}%`;
-      document.getElementById('kpi-today-bar').style.width = `${m.todayPct}%`;
-
-      document.getElementById('kpi-master-streak').textContent = `${m.masterStreak} ${m.masterStreak === 1 ? 'Day' : 'Days'}`;
-
-      document.getElementById('kpi-month-label').textContent = `${shortM} ${m.selYear} Consistency`;
+      document.getElementById('month-pill-label').textContent = shortMonthYear(m.selYear, m.selMonth);
+      document.getElementById('kpi-today-count').textContent = `${m.todayDone}/${m.totalHabits}`;
+      document.getElementById('kpi-today-sub').textContent = `${m.todayPct}% completed`;
       document.getElementById('kpi-month-pct').textContent = `${m.monthPct}%`;
-      document.getElementById('kpi-month-ticks').textContent = `(${m.monthTicks} / ${m.monthTotalPossible} ticks)`;
-      document.getElementById('kpi-month-bar').style.width = `${m.monthPct}%`;
-
-      document.getElementById('kpi-year-label').textContent = `${m.selYear} Year Consistency`;
+      document.getElementById('kpi-month-sub').textContent = `${m.monthTicks} ticks this month`;
       document.getElementById('kpi-year-pct').textContent = `${m.yearPct}%`;
-      document.getElementById('kpi-year-ticks').textContent = `(${m.yearTicks} / ${m.yearTotalPossible} ticks)`;
-      document.getElementById('kpi-year-bar').style.width = `${m.yearPct}%`;
+      document.getElementById('kpi-year-sub').textContent = `${m.selYear} score`;
+      document.getElementById('kpi-streak-num').textContent = m.activeStreak;
     }
 
-    function renderTodayTab(m) {
+    function renderCalendarHeatmap(m) {
+      const grid = document.getElementById('calendar-heatmap-grid');
+      const firstDayOfWeek = new Date(m.selYear, m.selMonth, 1).getDay();
+      let html = '';
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        html += `<div class="aspect-square"></div>`;
+      }
+
+      m.monthDates.forEach(d => {
+        const k = toDateKey(d);
+        const isToday = k === m.todayKey;
+        const isSelected = k === appState.selectedDateKey;
+        const l = appState.logs[k] || {};
+        const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
+        const pct = cnt / m.totalHabits;
+
+        let cellStyle = 'bg-neutral-100 dark:bg-aj-cell border-neutral-200 dark:border-aj-cellBorder text-neutral-700 dark:text-neutral-200';
+        if (cnt > 0 && pct < 0.4) cellStyle = 'bg-red-200 dark:bg-red-950/90 border-red-400/50 dark:border-red-800/70 text-red-950 dark:text-red-100';
+        else if (pct >= 0.4 && pct < 0.75) cellStyle = 'bg-red-500/85 border-red-500 text-white';
+        else if (pct >= 0.75) cellStyle = 'bg-aj-red border-red-400 text-white shadow-md shadow-red-600/20';
+
+        const ring = isSelected ? 'ring-2 ring-neutral-900/30 dark:ring-white/80' : '';
+        const dot = isToday ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-aj-red ring-2 ring-white dark:ring-[#111]"></span>` : '';
+
+        html += `
+          <button data-jump-date="${k}" title="${k}: ${cnt}/${m.totalHabits} done" class="cal-day relative aspect-square rounded-xl border ${cellStyle} ${ring} flex flex-col items-center justify-center font-semibold text-sm hover:scale-[1.04] active:scale-95 transition">
+            ${dot}
+            <span>${d.getDate()}</span>
+            ${cnt > 0 ? `<span class="text-[9px] font-mono opacity-90 leading-none mt-0.5">${cnt}</span>` : ''}
+          </button>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function renderTasksTab(m) {
       const d = m.selectedDate;
       const dKey = appState.selectedDateKey;
+      const wKey = getWeekKey(d);
+      const mKey = getMonthKey(d);
       const isRealToday = dKey === m.todayKey;
 
       document.getElementById('selected-date-text').textContent =
-        d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + (isRealToday ? ' (Today)' : '');
+        d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (isRealToday ? ' • Today' : '');
       document.getElementById('selected-dow-text').textContent = d.toLocaleDateString('en-US', { weekday: 'long' });
 
       const dayLog = appState.logs[dKey] || {};
+      const dayDone = appState.habits.reduce((a, h) => a + (dayLog[h.id] ? 1 : 0), 0);
+      document.getElementById('daily-sub-badge').textContent = `${dayDone}/${m.totalHabits} completed`;
+
       document.getElementById('today-habits-grid').innerHTML = m.habitStats.map(h => {
         const checked = !!dayLog[h.id];
         return `
-          <label class="flex items-center gap-3.5 p-3.5 rounded-xl border ${checked ? 'border-blue-500/40 bg-blue-500/[0.04]' : 'border-notion-lightBorder dark:border-notion-darkBorder bg-white dark:bg-notion-darkSidebar/40'} cursor-pointer hover:border-blue-400 transition min-h-[60px]">
-            <input type="checkbox" class="notion-checkbox today-cb" data-date="${dKey}" data-habit="${h.id}" ${checked ? 'checked' : ''} />
-            <span class="text-xl select-none">${h.icon}</span>
+          <label class="flex items-center gap-3 p-3 rounded-2xl border ${checked ? 'border-red-500/45 bg-red-500/[0.06]' : 'border-neutral-200 dark:border-[#242424] bg-neutral-50/70 dark:bg-[#161616]'} cursor-pointer hover:border-red-500/50 transition min-h-[56px]">
+            <input type="checkbox" class="os-checkbox today-cb" data-date="${dKey}" data-habit="${h.id}" ${checked ? 'checked' : ''} />
+            <span class="text-lg select-none">${h.icon}</span>
             <div class="flex-1 min-w-0">
-              <div class="text-base font-medium truncate ${checked ? 'line-through opacity-65' : ''}">${h.name}</div>
-              <div class="text-xs text-notion-lightMuted dark:text-notion-darkMuted">${h.category} • ${h.totalM}/${m.monthDates.length} this month</div>
+              <div class="text-sm font-semibold truncate ${checked ? 'line-through opacity-55' : ''}">${h.name}</div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400">${h.category} • ${h.totalM}/${m.monthDates.length}</div>
             </div>
-            <span class="text-xs font-semibold px-2 py-1 rounded-full ${h.bestM > 0 ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400' : 'bg-notion-lightHover dark:bg-notion-darkHover text-notion-lightMuted'}">
-              ${h.bestM > 0 ? '🔥 ' : ''}${h.bestM}d
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${h.bestM > 0 ? 'bg-aj-red/15 text-aj-red' : 'bg-neutral-200 dark:bg-[#262626] text-neutral-500'}">
+              ${h.bestM > 0 ? '🔥' : ''}${h.bestM}d
             </span>
+          </label>
+        `;
+      }).join('');
+
+      const wLog = appState.weeklyLogs[wKey] || {};
+      const wDone = appState.weeklyTasks.reduce((a, t) => a + (wLog[t.id] ? 1 : 0), 0);
+      document.getElementById('current-week-label').textContent = `Week: ${wKey}`;
+      document.getElementById('weekly-progress-badge').textContent = `${wDone}/${appState.weeklyTasks.length}`;
+      document.getElementById('weekly-tasks-list').innerHTML = appState.weeklyTasks.map(t => {
+        const checked = !!wLog[t.id];
+        return `
+          <label class="flex items-center gap-3 p-3 rounded-xl border ${checked ? 'border-red-500/45 bg-red-500/[0.06]' : 'border-neutral-200 dark:border-[#242424] bg-neutral-50/70 dark:bg-[#161616]'} cursor-pointer hover:border-red-500/50 transition">
+            <input type="checkbox" class="os-checkbox weekly-cb" data-week="${wKey}" data-task="${t.id}" ${checked ? 'checked' : ''} />
+            <span class="text-lg select-none">${t.icon}</span>
+            <span class="text-sm font-medium flex-1 ${checked ? 'line-through opacity-55' : ''}">${t.name}</span>
+          </label>
+        `;
+      }).join('');
+
+      const moLog = appState.monthlyLogs[mKey] || {};
+      const moDone = appState.monthlyTasks.reduce((a, t) => a + (moLog[t.id] ? 1 : 0), 0);
+      document.getElementById('current-month-task-label').textContent = longMonthYear(d.getFullYear(), d.getMonth());
+      document.getElementById('monthly-progress-badge').textContent = `${moDone}/${appState.monthlyTasks.length}`;
+      document.getElementById('monthly-tasks-list').innerHTML = appState.monthlyTasks.map(t => {
+        const checked = !!moLog[t.id];
+        return `
+          <label class="flex items-center gap-3 p-3 rounded-xl border ${checked ? 'border-red-500/45 bg-red-500/[0.06]' : 'border-neutral-200 dark:border-[#242424] bg-neutral-50/70 dark:bg-[#161616]'} cursor-pointer hover:border-red-500/50 transition">
+            <input type="checkbox" class="os-checkbox monthly-cb" data-month="${mKey}" data-task="${t.id}" ${checked ? 'checked' : ''} />
+            <span class="text-lg select-none">${t.icon}</span>
+            <span class="text-sm font-medium flex-1 ${checked ? 'line-through opacity-55' : ''}">${t.name}</span>
           </label>
         `;
       }).join('');
     }
 
     function renderMatrixTab(m) {
-      document.getElementById('matrix-subtitle').textContent = `${monthName(m.selYear, m.selMonth)} — ${m.monthDates.length} days`;
-
+      document.getElementById('matrix-subtitle').textContent = `${longMonthYear(m.selYear, m.selMonth)} — ${m.monthDates.length} days`;
       let headHTML = `
-        <th class="sticky-col bg-notion-lightSidebar dark:bg-notion-darkSidebar py-3 px-3 min-w-[220px] border-r border-notion-lightBorder dark:border-notion-darkBorder font-semibold text-notion-lightText dark:text-white">Habit (10 Tasks)</th>
-        <th class="py-3 px-2 text-center min-w-[64px] border-r border-notion-lightBorder dark:border-notion-darkBorder">Month %</th>
+        <th class="sticky-col bg-neutral-50 dark:bg-[#181818] py-3 px-3 min-w-[230px] border-r border-neutral-200 dark:border-[#262626] font-bold">Habit (12)</th>
+        <th class="py-3 px-2 text-center min-w-[54px] border-r border-neutral-200 dark:border-[#262626]">%</th>
       `;
       m.monthDates.forEach(d => {
         const key = toDateKey(d);
         const isToday = key === m.todayKey;
-        headHTML += `<th class="py-2 px-1 text-center min-w-[36px] ${isToday ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold' : ''}">
-          <div class="text-[10px] uppercase">${isToday ? 'Now' : d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2)}</div>
+        headHTML += `<th class="py-2 px-1 text-center min-w-[34px] ${isToday ? 'bg-aj-red text-white font-bold' : ''}">
+          <div class="text-[9px] uppercase">${d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2)}</div>
           <div class="text-xs">${d.getDate()}</div>
         </th>`;
       });
       document.getElementById('matrix-header-row').innerHTML = headHTML;
 
       document.getElementById('matrix-body').innerHTML = m.habitStats.map((h, i) => `
-        <tr class="hover:bg-notion-lightSidebar/50 dark:hover:bg-notion-darkSidebar/50">
-          <td class="sticky-col bg-white dark:bg-notion-darkBg py-2 px-3 border-r border-notion-lightBorder dark:border-notion-darkBorder font-medium whitespace-nowrap">
+        <tr class="hover:bg-neutral-50 dark:hover:bg-[#181818]">
+          <td class="sticky-col bg-white dark:bg-aj-card py-2 px-3 border-r border-neutral-200 dark:border-[#262626] font-medium whitespace-nowrap">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-mono text-notion-lightMuted w-4">${i + 1}.</span>
-              <span contenteditable="true" data-habit-id="${h.id}" data-field="icon" spellcheck="false" class="notion-editable px-0.5 text-base cursor-text" title="Edit emoji">${h.icon}</span>
-              <span contenteditable="true" data-habit-id="${h.id}" data-field="name" spellcheck="false" class="notion-editable px-1 py-0.5 text-sm cursor-text" title="Click to rename">${h.name}</span>
+              <span class="text-[11px] font-mono text-neutral-500 w-4">${i + 1}.</span>
+              <span contenteditable="true" data-habit-id="${h.id}" data-field="icon" spellcheck="false" class="os-editable px-0.5 text-base cursor-text">${h.icon}</span>
+              <span contenteditable="true" data-habit-id="${h.id}" data-field="name" spellcheck="false" class="os-editable px-1 py-0.5 text-xs sm:text-sm cursor-text">${h.name}</span>
             </div>
           </td>
-          <td class="py-2 px-2 text-center border-r border-notion-lightBorder dark:border-notion-darkBorder font-mono text-xs">${h.pctM}%</td>
+          <td class="py-2 px-2 text-center border-r border-neutral-200 dark:border-[#262626] font-mono text-xs">${h.pctM}%</td>
           ${m.monthDates.map(d => {
             const k = toDateKey(d);
             const checked = !!appState.logs[k]?.[h.id];
-            return `<td class="py-1.5 px-1 text-center ${k === m.todayKey ? 'bg-blue-500/[0.04]' : ''}">
-              <input type="checkbox" class="notion-checkbox matrix-cb" data-date="${k}" data-habit="${h.id}" ${checked ? 'checked' : ''} />
+            return `<td class="py-1.5 px-1 text-center">
+              <input type="checkbox" class="os-checkbox matrix-cb" style="width:18px;height:18px;border-radius:5px;" data-date="${k}" data-habit="${h.id}" ${checked ? 'checked' : ''} />
             </td>`;
           }).join('')}
         </tr>
       `).join('');
 
       document.getElementById('matrix-footer-row').innerHTML = `
-        <td class="sticky-col bg-notion-lightSidebar dark:bg-notion-darkSidebar py-2.5 px-3 border-r border-notion-lightBorder dark:border-notion-darkBorder">Daily Score</td>
-        <td class="py-2.5 px-2 text-center border-r border-notion-lightBorder dark:border-notion-darkBorder font-mono">${m.monthPct}%</td>
+        <td class="sticky-col bg-neutral-50 dark:bg-[#181818] py-2.5 px-3 border-r border-neutral-200 dark:border-[#262626]">Daily Score</td>
+        <td class="py-2.5 px-2 text-center border-r border-neutral-200 dark:border-[#262626] font-mono">${m.monthPct}%</td>
         ${m.monthDates.map(d => {
           const l = appState.logs[toDateKey(d)] || {};
           const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
-          return `<td class="py-2 px-1 text-center font-mono text-[10px] ${cnt >= 7 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}">${cnt}/10</td>`;
+          return `<td class="py-2 px-1 text-center font-mono text-[10px] ${cnt >= 9 ? 'text-aj-red font-bold' : ''}">${cnt}</td>`;
         }).join('')}
       `;
     }
 
-    function renderStreaksTab(m) {
-      const filtered = appState.categoryFilter === 'ALL'
-        ? m.habitStats
-        : m.habitStats.filter(h => h.category === appState.categoryFilter);
-
-      const sorted = [...filtered].sort((a, b) => b.bestM - a.bestM || b.pctM - a.pctM);
-
-      document.getElementById('streaks-table-body').innerHTML = sorted.map(h => {
-        let status = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">🎯 Needs Focus</span>`;
-        if (h.bestM >= 5 || h.pctM >= 80) {
-          status = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">🔥 On Fire</span>`;
-        } else if (h.bestM >= 2 || h.pctM >= 50) {
-          status = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-700 dark:text-blue-300">🌱 Building</span>`;
-        }
-        const catClass = CATEGORY_STYLES[h.category] || 'bg-gray-500/10 text-gray-600';
-        return `
-          <tr class="hover:bg-notion-lightSidebar/50 dark:hover:bg-notion-darkSidebar/50">
-            <td class="py-3 px-4 font-medium">${h.icon} ${h.name}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs font-medium rounded border ${catClass}">${h.category}</span></td>
-            <td class="py-3 px-4 font-semibold text-orange-600 dark:text-orange-400">🔥 ${h.bestM}d</td>
-            <td class="py-3 px-4 font-mono text-xs">${h.totalM} / ${m.monthDates.length}</td>
-            <td class="py-3 px-4 font-mono text-xs">${h.pctM}%</td>
-            <td class="py-3 px-4 font-mono text-xs">${h.pctY}%</td>
-            <td class="py-3 px-4">${status}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     let trendInst = null, barInst = null;
-    function renderAnalyticsTab(m) {
-      document.getElementById('trend-chart-title').textContent = `Daily Completion Trend (${monthName(m.selYear, m.selMonth)})`;
-      document.getElementById('bar-chart-title').textContent = `Habit Consistency (${monthName(m.selYear, m.selMonth)})`;
-      document.getElementById('heatmap-title').textContent = `${monthName(m.selYear, m.selMonth)} Heatmap`;
-
-      document.getElementById('heatmap-grid').innerHTML = m.monthDates.map(d => {
-        const k = toDateKey(d);
-        const l = appState.logs[k] || {};
-        const cnt = appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0);
-        const pct = cnt * 10;
-        let cls = 'bg-notion-lightHover dark:bg-notion-darkHover text-notion-lightMuted';
-        if (pct === 100) cls = 'bg-emerald-600 text-white font-semibold';
-        else if (pct >= 70) cls = 'bg-emerald-500 text-white';
-        else if (pct >= 40) cls = 'bg-emerald-300 dark:bg-emerald-800 text-emerald-950 dark:text-emerald-100';
-        else if (pct > 0) cls = 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200';
-        return `<button data-jump-date="${k}" title="${k}: ${cnt}/10 (${pct}%) — tap to open" class="heatmap-cell p-2 rounded-lg border ${k === m.todayKey ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-black/5'} ${cls} text-center hover:scale-105 transition">
-          <div class="text-[10px] opacity-80">${d.getDate()}</div>
-          <div class="text-[10px] font-mono">${cnt}/10</div>
-        </button>`;
-      }).join('');
+    function renderStatsTab(m) {
+      document.getElementById('trend-chart-title').textContent = `Daily Trend (${shortMonthYear(m.selYear, m.selMonth)})`;
+      document.getElementById('bar-chart-title').textContent = `Habit Breakdown (${shortMonthYear(m.selYear, m.selMonth)})`;
 
       if (typeof Chart === 'undefined') return;
       const isDark = document.documentElement.classList.contains('dark');
-      const txt = isDark ? '#9B9A97' : '#787774';
-      const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(55,53,47,0.07)';
+      const txt = isDark ? '#9CA3AF' : '#525252';
+      const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
 
       const tCtx = document.getElementById('trendChart').getContext('2d');
       if (trendInst) trendInst.destroy();
@@ -875,13 +882,14 @@
           datasets: [{
             data: m.monthDates.map(d => {
               const l = appState.logs[toDateKey(d)] || {};
-              return appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0) * 10;
+              return Math.round((appState.habits.reduce((a, h) => a + (l[h.id] ? 1 : 0), 0) / m.totalHabits) * 100);
             }),
-            borderColor: '#2383E2',
-            backgroundColor: 'rgba(35,131,226,0.14)',
-            borderWidth: 2,
+            borderColor: '#E11D2E',
+            backgroundColor: 'rgba(225,29,46,0.16)',
+            borderWidth: 2.5,
+            pointRadius: 2,
             fill: true,
-            tension: 0.3
+            tension: 0.35
           }]
         },
         options: {
@@ -889,7 +897,7 @@
           plugins: { legend: { display: false } },
           scales: {
             y: { min: 0, max: 100, ticks: { color: txt, callback: v => `${v}%` }, grid: { color: grid } },
-            x: { ticks: { color: txt }, grid: { display: false } }
+            x: { ticks: { color: txt, maxTicksLimit: 10 }, grid: { display: false } }
           }
         }
       });
@@ -902,9 +910,9 @@
           labels: m.habitStats.map(h => `${h.icon} ${h.name}`),
           datasets: [{
             data: m.habitStats.map(h => h.pctM),
-            backgroundColor: m.habitStats.map(h => h.pctM >= 80 ? 'rgba(15,123,108,0.8)' : h.pctM >= 50 ? 'rgba(35,131,226,0.8)' : 'rgba(217,115,13,0.8)'),
-            borderRadius: 5,
-            barThickness: 14
+            backgroundColor: m.habitStats.map(h => h.pctM >= 75 ? '#E11D2E' : h.pctM >= 40 ? (isDark ? '#E5E5E5' : '#171717') : (isDark ? '#3A3A3A' : '#A3A3A3')),
+            borderRadius: 6,
+            barThickness: 12
           }]
         },
         options: {
@@ -921,195 +929,247 @@
     function refreshAll() {
       const m = calculateMetrics();
       renderKPIs(m);
-      renderTodayTab(m);
+      renderCalendarHeatmap(m);
+      renderTasksTab(m);
       renderMatrixTab(m);
-      renderStreaksTab(m);
-      renderAnalyticsTab(m);
+      renderStatsTab(m);
     }
 
     function switchTab(tabName) {
       appState.activeTab = tabName;
-      const labels = {
-        today: "📋 Today's Checklist",
-        matrix: '🗓️ Monthly Matrix',
-        analytics: '📊 Graphs & Analytics',
-        streaks: '🏆 Habit Streaks'
-      };
-      document.getElementById('mobile-active-tab-label').textContent = labels[tabName];
-
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-notion-lightText', active);
-        btn.classList.toggle('dark:text-white', active);
-        btn.classList.toggle('border-notion-lightText', active);
-        btn.classList.toggle('dark:border-white', active);
-        btn.classList.toggle('text-notion-lightMuted', !active);
-        btn.classList.toggle('dark:text-notion-darkMuted', !active);
-        btn.classList.toggle('border-transparent', !active);
+        if (active) {
+          btn.className = "tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-aj-red text-white shadow-sm";
+        } else {
+          btn.className = "tab-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white";
+        }
       });
-
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
-      });
-
-      document.getElementById('tabs-nav').classList.add('hidden');
-      document.getElementById('tabs-nav').classList.remove('flex');
-
-      if (tabName === 'analytics') refreshAll();
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+      if (tabName === 'stats') refreshAll();
     }
 
     function applyTheme(t) {
       document.documentElement.classList.toggle('dark', t === 'dark');
-      const lbl = document.getElementById('theme-label');
-      if (lbl) lbl.textContent = t === 'dark' ? 'Light' : 'Dark';
+      document.documentElement.classList.toggle('light', t === 'light');
       appState.theme = t;
-      saveState(false);
+      saveState();
       refreshAll();
     }
 
-    // Boot App
-    loadLocalState();
-    populateMonthSelector();
-    lucide.createIcons();
-    applyTheme(appState.theme);
-    switchTab('today');
-    initFirebaseSync();
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      lucide.createIcons();
+      applyTheme(appState.theme);
+      switchTab('overview');
+      initFirebaseSync();
 
-    document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
-      const nav = document.getElementById('tabs-nav');
-      nav.classList.toggle('hidden');
-      nav.classList.toggle('flex');
-    });
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(appState.theme === 'dark' ? 'light' : 'dark'));
 
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    document.getElementById('theme-toggle-btn').addEventListener('click', () => applyTheme(appState.theme === 'dark' ? 'light' : 'dark'));
-
-    document.getElementById('month-selector').addEventListener('change', e => {
-      const [y, mo] = e.target.value.split('-').map(Number);
-      const today = getRealToday();
-      appState.selectedDateKey = (today.getFullYear() === y && today.getMonth() === mo)
-        ? toDateKey(today)
-        : toDateKey(new Date(y, mo, 1));
-      refreshAll();
-    });
-
-    document.getElementById('jump-today-btn').addEventListener('click', () => {
-      appState.selectedDateKey = toDateKey(getRealToday());
-      switchTab('today');
-      refreshAll();
-      showToast('Jumped to today');
-    });
-
-    document.getElementById('prev-day-btn').addEventListener('click', () => {
-      const d = parseDateKey(appState.selectedDateKey);
-      d.setDate(d.getDate() - 1);
-      appState.selectedDateKey = toDateKey(d);
-      refreshAll();
-    });
-
-    document.getElementById('next-day-btn').addEventListener('click', () => {
-      const d = parseDateKey(appState.selectedDateKey);
-      d.setDate(d.getDate() + 1);
-      appState.selectedDateKey = toDateKey(d);
-      refreshAll();
-    });
-
-    document.getElementById('check-all-day-btn').addEventListener('click', () => {
-      const k = appState.selectedDateKey;
-      if (!appState.logs[k]) appState.logs[k] = {};
-      appState.habits.forEach(h => appState.logs[k][h.id] = true);
-      saveState(true);
-      refreshAll();
-      showToast('All 10 habits checked!');
-    });
-
-    document.getElementById('today-habits-grid').addEventListener('change', e => {
-      if (!e.target.classList.contains('today-cb')) return;
-      const { date, habit } = e.target.dataset;
-      if (!appState.logs[date]) appState.logs[date] = {};
-      appState.logs[date][habit] = e.target.checked;
-      saveState(true);
-      refreshAll();
-    });
-
-    const matrixBody = document.getElementById('matrix-body');
-    matrixBody.addEventListener('change', e => {
-      if (!e.target.classList.contains('matrix-cb')) return;
-      const { date, habit } = e.target.dataset;
-      if (!appState.logs[date]) appState.logs[date] = {};
-      appState.logs[date][habit] = e.target.checked;
-      saveState(true);
-      refreshAll();
-    });
-
-    matrixBody.addEventListener('blur', e => {
-      const habitId = e.target.dataset?.habitId;
-      const field = e.target.dataset?.field;
-      if (!habitId || !field) return;
-      const habit = appState.habits.find(h => h.id === habitId);
-      if (!habit) return;
-      const val = e.target.textContent.trim();
-      if (field === 'name' && val) habit.name = val;
-      else if (field === 'icon' && val) habit.icon = [...val][0] || habit.icon;
-      saveState(true);
-      refreshAll();
-    }, true);
-
-    matrixBody.addEventListener('keydown', e => {
-      if (e.target.dataset?.habitId && e.key === 'Enter') {
-        e.preventDefault();
-        e.target.blur();
-      }
-    });
-
-    document.getElementById('heatmap-grid').addEventListener('click', e => {
-      const btn = e.target.closest('.heatmap-cell');
-      if (!btn) return;
-      appState.selectedDateKey = btn.dataset.jumpDate;
-      switchTab('today');
-      refreshAll();
-    });
-
-    document.getElementById('category-filter').addEventListener('change', e => {
-      appState.categoryFilter = e.target.value;
-      refreshAll();
-    });
-
-    document.getElementById('export-csv-btn').addEventListener('click', () => {
-      const dates = [...getDaysInMonth(2026, 11), ...getYearDates(2027)];
-      const headers = ['Date', ...appState.habits.map(h => `"${h.icon} ${h.name}"`), 'Total', '%'];
-      const rows = [headers.join(',')];
-      dates.forEach(d => {
-        const k = toDateKey(d);
-        const l = appState.logs[k] || {};
-        let cnt = 0;
-        const cols = appState.habits.map(h => { const v = l[h.id] ? 1 : 0; cnt += v; return v; });
-        rows.push([k, ...cols, cnt, `${cnt * 10}%`].join(','));
+      document.getElementById('prev-month-btn').addEventListener('click', () => {
+        if (appState.viewMonthIdx > 0) {
+          appState.viewMonthIdx--;
+          refreshAll();
+        }
       });
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Habit-OS-2026-2027.csv';
-      a.click();
-      showToast('Exported CSV');
-    });
+      document.getElementById('next-month-btn').addEventListener('click', () => {
+        if (appState.viewMonthIdx < AVAILABLE_MONTHS.length - 1) {
+          appState.viewMonthIdx++;
+          refreshAll();
+        }
+      });
 
-    const modal = document.getElementById('confirm-modal');
-    document.getElementById('reset-data-btn').addEventListener('click', () => {
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    });
-    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    });
-    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      appState.logs = {};
-      appState.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
-      appState.selectedDateKey = toDateKey(getRealToday());
-      saveState(true);
-      refreshAll();
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-      showToast('All data reset');
+      document.getElementById('jump-today-btn').addEventListener('click', () => {
+        TODAY_DATE = getISTToday();
+        appState.selectedDateKey = toDateKey(TODAY_DATE);
+        syncMonthIdxToDate(TODAY_DATE);
+        switchTab('tasks');
+        refreshAll();
+        showToast(`Opened ${TODAY_DATE.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })} (IST)`);
+      });
+
+      // Automatically switch to the new date at IST midnight if the app stays open
+      setInterval(() => {
+        const nowIST = getISTToday();
+        const nowKey = toDateKey(nowIST);
+        if (nowKey !== lastISTKey) {
+          const wasOnOldToday = appState.selectedDateKey === lastISTKey;
+          lastISTKey = nowKey;
+          TODAY_DATE = nowIST;
+          if (wasOnOldToday) {
+            appState.selectedDateKey = nowKey;
+            syncMonthIdxToDate(nowIST);
+          }
+          refreshAll();
+          showToast('New day in IST — dates updated');
+        }
+      }, 60000);
+
+      document.getElementById('calendar-heatmap-grid').addEventListener('click', e => {
+        const btn = e.target.closest('.cal-day');
+        if (!btn) return;
+        appState.selectedDateKey = btn.dataset.jumpDate;
+        switchTab('tasks');
+        refreshAll();
+      });
+
+      document.getElementById('prev-day-btn').addEventListener('click', () => {
+        const d = parseDateKey(appState.selectedDateKey);
+        d.setDate(d.getDate() - 1);
+        appState.selectedDateKey = toDateKey(d);
+        syncMonthIdxToDate(d);
+        refreshAll();
+      });
+
+      document.getElementById('next-day-btn').addEventListener('click', () => {
+        const d = parseDateKey(appState.selectedDateKey);
+        d.setDate(d.getDate() + 1);
+        appState.selectedDateKey = toDateKey(d);
+        syncMonthIdxToDate(d);
+        refreshAll();
+      });
+
+      document.getElementById('check-all-day-btn').addEventListener('click', () => {
+        const k = appState.selectedDateKey;
+        if (!appState.logs[k]) appState.logs[k] = {};
+        appState.habits.forEach(h => appState.logs[k][h.id] = true);
+        saveState();
+        refreshAll();
+        showToast('All 12 daily habits checked!');
+      });
+
+      document.getElementById('today-habits-grid').addEventListener('change', e => {
+        if (!e.target.classList.contains('today-cb')) return;
+        const { date, habit } = e.target.dataset;
+        if (!appState.logs[date]) appState.logs[date] = {};
+        appState.logs[date][habit] = e.target.checked;
+        saveState();
+        refreshAll();
+      });
+
+      document.getElementById('weekly-tasks-list').addEventListener('change', e => {
+        if (!e.target.classList.contains('weekly-cb')) return;
+        const { week, task } = e.target.dataset;
+        if (!appState.weeklyLogs[week]) appState.weeklyLogs[week] = {};
+        appState.weeklyLogs[week][task] = e.target.checked;
+        saveState();
+        refreshAll();
+      });
+
+      document.getElementById('monthly-tasks-list').addEventListener('change', e => {
+        if (!e.target.classList.contains('monthly-cb')) return;
+        const { month, task } = e.target.dataset;
+        if (!appState.monthlyLogs[month]) appState.monthlyLogs[month] = {};
+        appState.monthlyLogs[month][task] = e.target.checked;
+        saveState();
+        refreshAll();
+      });
+
+      const matrixBody = document.getElementById('matrix-body');
+      matrixBody.addEventListener('change', e => {
+        if (!e.target.classList.contains('matrix-cb')) return;
+        const { date, habit } = e.target.dataset;
+        if (!appState.logs[date]) appState.logs[date] = {};
+        appState.logs[date][habit] = e.target.checked;
+        saveState();
+        refreshAll();
+      });
+      matrixBody.addEventListener('blur', e => {
+        const habitId = e.target.dataset?.habitId;
+        const field = e.target.dataset?.field;
+        if (!habitId || !field) return;
+        const habit = appState.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const val = e.target.textContent.trim();
+        if (field === 'name' && val) habit.name = val;
+        else if (field === 'icon' && val) habit.icon = [...val][0] || habit.icon;
+        saveState();
+        refreshAll();
+      }, true);
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const dates = [...getDaysInMonth(2026, 11), ...getYearDates(2027)];
+        const headers = ['Date', ...appState.habits.map(h => `"${h.icon} ${h.name}"`), 'Total', '%'];
+        const rows = [headers.join(',')];
+        dates.forEach(d => {
+          const k = toDateKey(d);
+          const l = appState.logs[k] || {};
+          let cnt = 0;
+          const cols = appState.habits.map(h => { const v = l[h.id] ? 1 : 0; cnt += v; return v; });
+          rows.push([k, ...cols, cnt, `${Math.round((cnt / appState.habits.length) * 100)}%`].join(','));
+        });
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Aj-Habit-Preview-2026-2027.csv';
+        a.click();
+        showToast('Exported CSV');
+      });
+
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('reset-data-btn').addEventListener('click', () => {
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      });
+
+      // Export full JSON backup (for Google Drive)
+      document.getElementById('backup-json-btn').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          app: 'Aj Habit',
+          exportedAt: new Date().toISOString(),
+          habits: appState.habits,
+          weeklyTasks: appState.weeklyTasks,
+          monthlyTasks: appState.monthlyTasks,
+          logs: appState.logs,
+          weeklyLogs: appState.weeklyLogs,
+          monthlyLogs: appState.monthlyLogs
+        }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Aj-Habit-Backup-${toDateKey(new Date())}.json`;
+        a.click();
+        showToast('Backup JSON saved — upload to Google Drive');
+      });
+
+      // Restore JSON backup
+      document.getElementById('restore-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.logs) appState.logs = data.logs;
+            if (data.weeklyLogs) appState.weeklyLogs = data.weeklyLogs;
+            if (data.monthlyLogs) appState.monthlyLogs = data.monthlyLogs;
+            if (Array.isArray(data.habits)) appState.habits = data.habits;
+            if (Array.isArray(data.weeklyTasks)) appState.weeklyTasks = data.weeklyTasks;
+            if (Array.isArray(data.monthlyTasks)) appState.monthlyTasks = data.monthlyTasks;
+            saveState();
+            refreshAll();
+            showToast('Backup restored successfully!');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState.logs = {};
+        appState.weeklyLogs = {};
+        appState.monthlyLogs = {};
+        appState.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
+        saveState();
+        refreshAll();
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        showToast('All preview data reset');
+      });
     });
   </script>
 </body>
